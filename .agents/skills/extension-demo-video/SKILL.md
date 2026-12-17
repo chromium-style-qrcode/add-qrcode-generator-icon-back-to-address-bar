@@ -28,7 +28,7 @@ Running `record-demo.mjs` with `--out-dir <dir>` writes:
 |------|---------|
 | `<name>.mp4` | H.264 yuv420p 1280×800 30 fps + AAC 44.1 kHz stereo, loudness-normalized (−16 LUFS), faststart — upload this |
 | `<name>.webm` | Original Playwright VP9 screencast (silent master) |
-| `<name>-poster.png` | 1280×800 RGB poster frame at the hero caption |
+| `<name>-poster.png` | 1280×800 RGB poster frame at the hero subtitle |
 | `<name>.srt` / `<name>.vtt` | Subtitle tracks matching the voiceover and burned-in subtitles |
 
 Default `<name>` is `qr-code-generator-2.0-demo-<lang>`. Save outputs in the
@@ -84,9 +84,10 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 .agents/skills/extension-demo-video/
   SKILL.md                     ← this playbook
   assets/stage.html|css|js     ← 1280×800 mock Chrome frame + popup/options iframes,
-                                 cursor, focus ring, feature caption, subtitle bar,
-                                 chapters, toast, outro; fills text from locale JSON
-  locales/en.json, zh-CN.json  ← ALL on-screen copy, captions, chapters, subtitles,
+                                 cursor, focus ring, the single subtitle bar (with
+                                 Free/Pro tag chip), chapters, toast, outro; fills text
+                                 from locale JSON
+  locales/en.json, zh-CN.json  ← ALL on-screen copy, chapters, subtitles,
                                  narration (text + optional TTS pronunciation override)
                                  and voice settings
   scripts/record-demo.mjs      ← orchestrator: TTS → Playwright storyboard/assertions →
@@ -117,9 +118,19 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
    Visuals run *inside* the voice window, so the video is not narration + dead
    time. Toasts are shown **after** the cue ends so they never collide with
    subtitles.
-4. **Subtitles.** Subtitles are rendered in `#subtitle` during recording
-   (burned in) and exported as SRT/VTT from the exact recorded times. Cues are
-   capped at two lines by an assertion.
+4. **Subtitles only (no second caption).** Subtitles are rendered in `#subtitle`
+   during recording (burned in) and exported as SRT/VTT from the exact recorded
+   times. That bar is the ONLY bottom text overlay: what the voice says is what
+   the viewer reads, so no separate feature caption may repeat/reword it. The
+   Free/Pro tier is a small tag chip inside the bar (`narration[id].tag/tone`).
+   The subtitle has **no background box**: 26–27px bold white glyphs with a dark
+   stroke + soft shadow (`-webkit-text-stroke` + `paint-order: stroke fill`) so
+   they read on both the light browser scene and dark chapter/outro scenes.
+   Displayed subtitles and SRT/VTT drop the sentence-final period
+   (`。`/`.`), while the TTS text keeps its own punctuation for intonation.
+   Cues are capped at two lines; the bar sits at `bottom: 92px` (above video
+   player controls), and assertions fail the run if a `#caption` element exists
+   or the subtitle has a background/box-shadow.
 5. **Music + mix.** `make-music.py` synthesizes a C-major pad + pluck arpeggio
    + sub bass. `mix-audio.py` places each TTS WAV at its cue start, builds a
    20 ms RMS envelope and ducks the music ~58% under speech, then fades out.
@@ -127,8 +138,10 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 6. **Verification.** `record-demo.mjs` asserts: real downloads (4× PNG is
    exactly 4× canvas, SVG embeds the logo, ZIP has 4 PNGs), decoded URL equals
    the encoded one, history contains only final generated values (no partial
-   input), all layout boxes fit 1280×800, captions never overlap the compare
-   card/subtitles, subtitles never overlap caption/toast/chapter/outro content,
+   input), all layout boxes fit 1280×800, subtitles never overlap the compare
+   card/toast/chapter/outro content and stay above the bottom 88px player-control
+   safe area, no duplicate caption overlay exists, subtitles have no background
+   box and no trailing period,
    cue windows never overlap, final MP4 is h264 1280×800 30 fps + aac 44.1 kHz
    stereo with matching duration and non-silent volume.
 
@@ -137,7 +150,7 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 | Cue | Visual | Real assertion |
 |-----|--------|----------------|
 | `intro` | Chapter 1 card | chapter overlay fits |
-| `hero` | Cursor → toolbar icon → tooltip → click → popup opens, hero caption | popup shows 450×450 QR for landing URL; history has 1 entry |
+| `hero` | Cursor → toolbar icon → tooltip → click → popup opens; hero subtitle with Free tag | popup shows 450×450 QR for landing URL; history has 1 entry |
 | `live` | Clear input, type `https://example.com/hello-world`, QR regenerates | history gains exactly 1 clean entry (no prefixes) |
 | `styleIntro` | Chapter 2 card | — |
 | `styleControls` | Options scene: module `squares`, locator `square`, foreground `#1a73e8` | — |
@@ -157,7 +170,7 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 ## Editing the demo
 
 - **Copy / translation / voice**: edit `locales/<lang>.json` only. Every
-  visible string in the stage, captions, chapters, outro, toasts and narration
+  visible string in the stage, chapters, outro, toasts and subtitles/narration
   lives there. Add a new locale by copying `en.json`, changing `lang`,
   `extensionLocale` (must match a `_locales/<dir>` in the build, e.g. `zh_TW`,
   `ja`, `fr`, `hi`, `pt_BR`), `playwrightLocale`, `htmlLang`, voice, and the
@@ -166,15 +179,29 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
   chapter hold formula in `chapterWithNarration`, final outro hold (1600 ms).
   Keep total ≤ ~60 s where possible by trimming narration text, not by cutting
   assertions.
-- **New feature**: add a caption/narration key to every locale JSON, add one
+- **New feature**: add a narration key to every locale JSON (optional `tag`/`tone`
+  for the Free/Pro chip), add one
   `await narrate('cueId', async () => { ...real interactions + assertions...
   })` block in storyboard order, and add the cue id to `NARRATION_IDS`.
 - **New chapter card**: add `chapters.<key>` + narration cue and call
   `chapterWithNarration('<key>', '<cueId>')`.
-- **Stage layout**: `assets/stage.css`; the caption pill sits at `bottom: 18px`,
-  subtitles at `bottom: 66px`, toast at `bottom: 86px` (right) and is only
-  shown while no subtitle is visible. CJK font stacks/adjustments use
-  `body.lang-zh` / `body.lang-ja`.
+- **Stage layout**: `assets/stage.css`; the subtitle sits at `bottom: 92px`
+  (`width: max-content; max-width: 1120px` so `left: 50%` doesn't cap it at half
+  the stage and wrap English lines early), with transparent background and no
+  shadow box. The landing compare card moved to `top: 530px` (absolute bottom
+  ~652px, clear of the subtitle top ~672px and the hero copy bottom ~604px).
+  Toast at `bottom: 86px` (right) is only shown while no subtitle is visible.
+  CJK font stacks/adjustments use `body.lang-zh` / `body.lang-ja`.
+- **Never add a second bottom caption.** A separate feature-caption pill next to
+  the narration subtitle duplicated the same message on screen (and the pill at
+  `bottom: 18px` was hidden behind YouTube/CWS player controls). Keep one text
+  overlay; put tier/status in the subtitle tag chip.
+- **Subtitle look.** No background color/pill — plain bold white text outline
+  (`-webkit-text-stroke: 3.5px rgba(8,13,24,.9)` + `paint-order: stroke fill` +
+  soft `text-shadow`) works over light, dark and busy scenes. Keep the stroke
+  behind the fill (`paint-order`), otherwise glyphs turn into dark blobs.
+  Subtitles never end with `。` or `.`; `stripTrailingPeriod` handles this at
+  display time and the TTS clips are unaffected.
 
 ## Hard-won pitfalls (do not regress)
 
@@ -207,7 +234,7 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
   `frameLocator` for locators. `locator.boundingBox()` inside iframes already
   returns top-level coordinates for the custom cursor overlay.
 - **Dry mode.** `--dry` scales action waits by 0.02 but CSS transitions stay
-  real-time, so caption/subtitle helpers add a real settle wait in dry mode.
+  real-time, so the subtitle helper adds a real settle wait in dry mode.
   Dry mode checks selectors, storage, downloads, decode and layout boxes; it is
   not a substitute for inspecting final MP4 frames.
 - **Music must not be fetched.** `make-music.py` is an original procedural
@@ -231,7 +258,7 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 ## Verification checklist before handing off
 
 1. `pnpm test` stays green (unit + e2e, including `tests/e2e/history.spec.ts`).
-2. `--dry` passes for every locale you touched.
+2. `--dry` passes for every locale you touched (it asserts subtitle transparency, no trailing period, tag containment and safe-area fit).
 3. Non-dry run prints `verified: h264 1280x800 30fps, ... aac 44.1k stereo` and
    audio loudness within range; check `ffprobe` shows one video + one audio
    stream and the SRT cue count equals narration cues.

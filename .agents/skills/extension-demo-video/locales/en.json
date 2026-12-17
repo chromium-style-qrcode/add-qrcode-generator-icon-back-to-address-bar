@@ -57,73 +57,6 @@
       "desc": "Batch ZIP export, contact & event QR codes, and searchable history."
     }
   },
-  "captions": {
-    "hero": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "One click on the toolbar — QR code ready for the current page."
-    },
-    "live": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "Type any URL or text — the QR code updates live."
-    },
-    "controls": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "Pick a module shape, locator style, and colors..."
-    },
-    "logo": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "Add your own center logo — or keep the Chrome dinosaur."
-    },
-    "save": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "Hit Save — the live preview updates instantly."
-    },
-    "exportPng": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "New in 2.0: PNG at 1×, 2×, or 4× — rendered natively, not upscaled."
-    },
-    "exportSvg": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "Or export a clean, scalable SVG."
-    },
-    "batch": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "Batch: one item per line — export every QR code as a single ZIP."
-    },
-    "history": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "Searchable history — Pro keeps the last 500 codes."
-    },
-    "vcard": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "Contact QR (vCard): scan to save name, phone, email, and company."
-    },
-    "event": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "Calendar event QR: one scan adds the event to the calendar."
-    },
-    "decode": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "Decode a QR code from any image — or straight from the current page."
-    },
-    "decodeBack": {
-      "tag": "Free",
-      "tone": "free",
-      "text": "Turn the decoded text straight back into your own styled QR code."
-    }
-  },
   "toasts": {
     "pngSub": "{w} × {h} px · rendered natively at 4×",
     "svgSub": "Scalable vector · {kb} KB",
@@ -131,27 +64,83 @@
   },
   "narration": {
     "intro": "QR Code Generator 2.0 is here.",
-    "hero": "One click on the toolbar, and the page's QR code is ready.",
-    "live": "Type any URL or text, and the QR code updates live.",
-    "styleIntro": "Make every QR code yours.",
-    "styleControls": "Pick a module shape, locator style, and colors.",
-    "styleLogo": "Add your own logo, hit save, and watch it update.",
-    "exportIntro": "New in 2.0: high-res export.",
+    "hero": {
+      "text": "One click on the toolbar, and the page's QR code is ready.",
+      "tag": "Free",
+      "tone": "free"
+    },
+    "live": {
+      "text": "Type any URL or text, and the QR code updates live.",
+      "tag": "Free",
+      "tone": "free"
+    },
+    "styleIntro": {
+      "text": "Make every QR code yours.",
+      "tag": "Free",
+      "tone": "free"
+    },
+    "styleControls": {
+      "text": "Pick a module shape, locator style, and colors.",
+      "tag": "Free",
+      "tone": "free"
+    },
+    "styleLogo": {
+      "text": "Add your own logo, hit save, and watch it update.",
+      "tag": "Free",
+      "tone": "free"
+    },
+    "exportIntro": {
+      "text": "New in 2.0: high-res export.",
+      "tag": "Pro",
+      "tone": "pro"
+    },
     "exportPng": {
       "text": "PNG at 1×, 2×, and 4× — natively rendered, crisp.",
-      "tts": "PNG at one, two, and four times, natively rendered, crisp."
+      "tts": "PNG at one, two, and four times, natively rendered, crisp.",
+      "tag": "Pro",
+      "tone": "pro"
     },
-    "exportSvg": "Or export a clean, scalable SVG.",
-    "proIntro": "Pro gives you more tools.",
-    "batch": "Batch export turns one item per line into one ZIP.",
+    "exportSvg": {
+      "text": "Or export a clean, scalable SVG.",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "proIntro": {
+      "text": "Pro gives you more tools.",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "batch": {
+      "text": "Batch export turns one item per line into one ZIP.",
+      "tag": "Pro",
+      "tone": "pro"
+    },
     "history": {
       "text": "Searchable history keeps your last 500 codes on Pro.",
-      "tts": "Searchable history keeps your last five hundred codes on Pro."
+      "tts": "Searchable history keeps your last five hundred codes on Pro.",
+      "tag": "Pro",
+      "tone": "pro"
     },
-    "vcard": "A contact QR saves name, phone, and email.",
-    "event": "A calendar event QR adds the event in one scan.",
-    "decode": "Upload an image to decode a QR.",
-    "decodeBack": "Turn it straight back into your own QR code.",
+    "vcard": {
+      "text": "A contact QR saves name, phone, and email.",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "event": {
+      "text": "A calendar event QR adds the event in one scan.",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "decode": {
+      "text": "Upload an image to decode a QR.",
+      "tag": "Free",
+      "tone": "free"
+    },
+    "decodeBack": {
+      "text": "Turn it straight back into your own QR code.",
+      "tag": "Free",
+      "tone": "free"
+    },
     "outro1": "Free covers the essentials. Pro adds high-res export and batch.",
     "outro2": "Free on the Chrome Web Store. QR codes stay on your device."
   },

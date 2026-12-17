@@ -376,7 +376,9 @@ body.popup-open #ext-btn {
 .page-compare {
   position: absolute;
   left: 56px;
-  top: 600px;
+  /* Kept above the bottom subtitle bar (subtitle top ~661 px, compare bottom
+     ~653 px) so Chrome's built-in steps stay readable under the narration. */
+  top: 530px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -752,69 +754,6 @@ body.scene-options #popup-note {
 }
 
 /* ------------------------------------------------------------------ */
-/* Caption                                                             */
-/* ------------------------------------------------------------------ */
-
-#caption {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  transform: translate(-50%, 8px);
-  z-index: 85;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 1200px;
-  padding: 10px 20px 10px 12px;
-  border-radius: 999px;
-  background: rgba(17, 24, 39, 0.9);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.25;
-  white-space: nowrap;
-  box-shadow: 0 14px 36px rgba(10, 20, 40, 0.28);
-  opacity: 0;
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
-  pointer-events: none;
-}
-
-#caption.visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-#caption-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  background: #8ab4f8;
-  color: #0b2a5b;
-}
-
-#caption-tag.pro {
-  background: #8ff0b0;
-  color: #0b3d1f;
-}
-
-#caption-tag.new {
-  background: #fdd663;
-  color: #4a2e00;
-}
-
-#caption-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ------------------------------------------------------------------ */
 /* Chapter overlay                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -1149,25 +1088,29 @@ body.scene-outro #outro {
 #subtitle {
   position: absolute;
   left: 50%;
-  bottom: 72px;
+  /* Sit above the bottom ~92 px so video-player controls (YouTube/CWS) never
+     cover the only text overlay. */
+  bottom: 92px;
   transform: translate(-50%, 6px);
   z-index: 130;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
+  /* `left: 50%` limits shrink-to-fit width to half the stage; max-content lets
+     a single-line subtitle plus its tag use up to max-width before wrapping. */
+  width: max-content;
   max-width: 1120px;
-  padding: 9px 22px 10px;
-  border-radius: 12px;
-  background: rgba(8, 13, 24, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
   color: #ffffff;
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1.42;
-  letter-spacing: 0.005em;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
   text-align: center;
-  box-shadow: 0 14px 34px rgba(8, 14, 28, 0.3);
   opacity: 0;
   transition:
     opacity 0.18s ease,
@@ -1180,8 +1123,45 @@ body.scene-outro #outro {
   transform: translate(-50%, 0);
 }
 
+/* Small tier badge; it is a label, not a subtitle background. */
+#subtitle-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #8ab4f8;
+  color: #0b2a5b;
+  text-shadow: none;
+  box-shadow: 0 2px 8px rgba(8, 14, 28, 0.28);
+}
+
+#subtitle-tag.pro {
+  background: #8ff0b0;
+  color: #0b3d1f;
+}
+
+#subtitle-tag.new {
+  background: #fdd663;
+  color: #4a2e00;
+}
+
+/* Classic burnt-in caption look: white glyphs with a dark stroke + soft shadow
+   so they stay readable on both the light browser scene and the dark
+   chapter/outro scenes without any background box. */
 #subtitle-text {
   display: block;
+  color: #ffffff;
+  -webkit-text-stroke: 3.5px rgba(8, 13, 24, 0.9);
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 5px rgba(8, 13, 24, 0.6),
+    0 0 10px rgba(8, 13, 24, 0.35);
 }
 
 /* Locale-aware typography tweaks for CJK copy. */
@@ -1224,7 +1204,7 @@ body.lang-ja .outro-card li {
 
 body.lang-zh #subtitle,
 body.lang-ja #subtitle {
-  font-size: 21px;
-  font-weight: 600;
+  font-size: 27px;
+  font-weight: 700;
   max-width: 1160px;
 }

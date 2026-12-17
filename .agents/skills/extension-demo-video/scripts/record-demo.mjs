@@ -670,10 +670,26 @@ const main = async () => {
       `Unexpected default options: ${JSON.stringify(defaultSelects)}`
     )
 
+    const landingLayout = await stage.evaluate(() => {
+      const box = (selector) => {
+        const r = document.querySelector(selector).getBoundingClientRect()
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }
+      }
+      return { hero: box('.page-hero'), compare: box('.page-compare') }
+    })
+    assert(
+      landingLayout.compare.top >= landingLayout.hero.bottom + 8,
+      `Landing compare card overlaps hero copy: ${JSON.stringify(landingLayout)}`
+    )
+    assert(
+      landingLayout.compare.bottom <= 656,
+      `Landing compare card would sit under the subtitle bar: ${JSON.stringify(landingLayout)}`
+    )
+    log('landing layout:', JSON.stringify(landingLayout))
+
     await stage.evaluate(() => {
       window.demo.closePopup()
       window.demo.setScene('browser')
-      window.demo.caption('', '')
       window.demo.subtitle('')
       window.demo.hideTooltip()
       window.demo.hideToast()
@@ -752,6 +768,13 @@ const main = async () => {
         }
         const r = el.getBoundingClientRect()
         const style = getComputedStyle(text)
+        const tagEl = document.querySelector('#subtitle-tag')
+        const tagShown =
+          Boolean(tagEl) && getComputedStyle(tagEl).display !== 'none'
+        const tagStyle = tagEl ? getComputedStyle(tagEl) : null
+        const tagRect = tagEl ? tagEl.getBoundingClientRect() : null
+        const compareEl = document.querySelector('.page-compare')
+        const compareRect = compareEl ? compareEl.getBoundingClientRect() : null
         return {
           visible: el.classList.contains('visible'),
           left: r.left,
@@ -761,8 +784,42 @@ const main = async () => {
           textScrollW: text.scrollWidth,
           textClientW: text.clientWidth,
           textScrollH: text.scrollHeight,
+          textContent: text.textContent,
           lineHeight: parseFloat(style.lineHeight) || 30,
-          caption: box('#caption'),
+          backgroundColor: getComputedStyle(el).backgroundColor,
+          boxShadow: getComputedStyle(el).boxShadow,
+          tag: tagShown
+            ? {
+                text: tagEl.textContent,
+                scrollW: tagEl.scrollWidth,
+                clientW: tagEl.clientWidth,
+                left: tagRect.left,
+                right: tagRect.right,
+                top: tagRect.top,
+                bottom: tagRect.bottom
+              }
+            : null,
+          // There must be exactly one bottom text overlay: the subtitle bar.
+          // A second caption pill used to repeat the same sentence.
+          legacyCaption: (() => {
+            const node = document.querySelector('#caption')
+            if (!node) return null
+            return {
+              text: node.textContent,
+              visible:
+                node.classList.contains('visible') &&
+                getComputedStyle(node).display !== 'none'
+            }
+          })(),
+          compare:
+            compareRect !== null
+              ? {
+                  left: compareRect.left,
+                  right: compareRect.right,
+                  top: compareRect.top,
+                  bottom: compareRect.bottom
+                }
+              : null,
           toast: box('#toast'),
           chapter: box('.chapter-inner'),
           foot: box('.outro-foot'),
@@ -773,8 +830,27 @@ const main = async () => {
       })
       assert(fit.visible, `Subtitle not visible (${label})`)
       assert(
+        !fit.legacyCaption,
+        `Duplicate caption overlay must not exist next to subtitles (${label}): ${JSON.stringify(fit.legacyCaption)}`
+      )
+      assert(
         fit.left >= 8 && fit.right <= 1272 && fit.top >= 0 && fit.bottom <= 800,
         `Subtitle outside stage (${label}): ${JSON.stringify(fit)}`
+      )
+      assert(
+        fit.bottom <= 712,
+        `Subtitle sits in the bottom player-control safe area (${label}): bottom=${fit.bottom}px`
+      )
+      const transparent =
+        fit.backgroundColor === 'rgba(0, 0, 0, 0)' ||
+        fit.backgroundColor === 'transparent'
+      assert(
+        transparent && fit.boxShadow === 'none',
+        `Subtitle must be plain outlined text without a background box (${label}): bg=${fit.backgroundColor} shadow=${fit.boxShadow}`
+      )
+      assert(
+        !/[。．.]$/.test(fit.textContent.trim()),
+        `Subtitle displayed with a trailing period (${label}): "${fit.textContent}"`
       )
       assert(
         fit.textScrollW <= fit.textClientW + 1,
@@ -784,10 +860,30 @@ const main = async () => {
         fit.textScrollH <= fit.lineHeight * 2 + 2,
         `Subtitle exceeds two lines (${label}): ${fit.textScrollH}px > ${fit.lineHeight * 2}px`
       )
-      assert(
-        !(fit.caption?.visible && overlap(fit, fit.caption)),
-        `Subtitle overlaps feature caption (${label}): ${JSON.stringify(fit)}`
-      )
+      if (fit.tag) {
+        assert(
+          fit.tag.text.trim().length > 0,
+          `Subtitle tag is empty (${label})`
+        )
+        assert(
+          fit.tag.scrollW <= fit.tag.clientW + 1 &&
+            fit.tag.left >= fit.left &&
+            fit.tag.right <= fit.right &&
+            fit.tag.top >= fit.top &&
+            fit.tag.bottom <= fit.bottom,
+          `Subtitle tag clipped (${label}): ${JSON.stringify(fit.tag)}`
+        )
+      }
+      if (
+        /scene-browser/.test(fit.bodyClass) &&
+        fit.compare &&
+        fit.compare.bottom > 0
+      ) {
+        assert(
+          !overlap(fit, fit.compare),
+          `Subtitle overlaps landing page compare card (${label}): ${JSON.stringify({ sub: { left: fit.left, right: fit.right, top: fit.top, bottom: fit.bottom }, compare: fit.compare })}`
+        )
+      }
       assert(
         !(fit.toast?.visible && overlap(fit, fit.toast)),
         `Subtitle overlaps toast (${label}): ${JSON.stringify(fit)}`
@@ -802,65 +898,6 @@ const main = async () => {
             !overlap(fit, fit.outroLeft) &&
             !overlap(fit, fit.outroRight),
           `Subtitle overlaps outro content (${label}): ${JSON.stringify(fit)}`
-        )
-      }
-    }
-
-    const assertCaptionFits = async (label) => {
-      const fit = await stage.evaluate(() => {
-        const cap = document.querySelector('#caption')
-        const text = document.querySelector('#caption-text')
-        const r = cap.getBoundingClientRect()
-        const sub = document.querySelector('#subtitle').getBoundingClientRect()
-        const compare = document
-          .querySelector('.page-compare')
-          .getBoundingClientRect()
-        return {
-          visible: cap.classList.contains('visible'),
-          left: r.left,
-          right: r.right,
-          top: r.top,
-          bottom: r.bottom,
-          textScroll: text.scrollWidth,
-          textClient: text.clientWidth,
-          subVisible: document
-            .querySelector('#subtitle')
-            .classList.contains('visible'),
-          subLeft: sub.left,
-          subRight: sub.right,
-          subTop: sub.top,
-          subBottom: sub.bottom,
-          compareBottom: compare.bottom,
-          sceneBrowser: document.body.classList.contains('scene-browser')
-        }
-      })
-      assert(fit.visible, `Caption not visible (${label})`)
-      assert(
-        fit.left >= 8 && fit.right <= 1272,
-        `Caption wider than stage (${label}): ${JSON.stringify(fit)}`
-      )
-      assert(
-        fit.textScroll <= fit.textClient + 1,
-        `Caption text truncated (${label}): ${JSON.stringify(fit)}`
-      )
-      if (fit.sceneBrowser) {
-        assert(
-          fit.compareBottom + 4 <= fit.top,
-          `Caption overlaps landing page compare card (${label}): ${JSON.stringify(fit)}`
-        )
-      }
-      if (fit.subVisible) {
-        assert(
-          !overlap(
-            fit,
-            {
-              left: fit.subLeft,
-              right: fit.subRight,
-              top: fit.subTop,
-              bottom: fit.subBottom
-            }
-          ),
-          `Caption overlaps subtitle (${label}): ${JSON.stringify(fit)}`
         )
       }
     }
@@ -985,25 +1022,32 @@ const main = async () => {
       await stage.evaluate(() => window.demo.clearFocus())
     }
 
-    const caption = async (spec, label) => {
-      assert(spec, `Missing caption copy: ${label}`)
-      await stage.evaluate(
-        ({ tag, text, tone }) => window.demo.caption(tag, text, tone),
-        { tag: spec.tag, text: spec.text, tone: spec.tone }
-      )
-      await stage.waitForTimeout(
-        DRY ? 300 : Math.max(1, Math.round(260 * T))
-      )
-      await assertCaptionFits(label)
-    }
+    // Subtitles drop the sentence-final period (「。」/「.」); the TTS text keeps
+    // its own punctuation for natural intonation.
+    const stripTrailingPeriod = (value) =>
+      value.replace(/[。．.]+\s*$/u, '').trim()
 
     const narrate = async (id, action, { gap = 140 } = {}) => {
       const entry = copy.narration[id]
       assert(entry, `Missing narration copy: ${id}`)
-      const text = typeof entry === 'string' ? entry : entry.text
+      const rawText = typeof entry === 'string' ? entry : entry.text
+      const text = stripTrailingPeriod(rawText)
+      assert(
+        text.length > 0 && !/[。．.]$/.test(text),
+        `Subtitle for "${id}" must be non-empty and end without a period: "${text}"`
+      )
+      const tag = typeof entry === 'string' ? '' : entry.tag || ''
+      const tone = typeof entry === 'string' ? '' : entry.tone || ''
       const startMs = recNow()
-      await stage.evaluate((value) => window.demo.subtitle(value), text)
-      await stage.waitForTimeout(DRY ? 280 : 30)
+      // One bottom overlay only: the narration subtitle, optionally prefixed
+      // with a small Free/Pro tag chip.
+      await stage.evaluate(
+        (payload) =>
+          window.demo.subtitle(payload.value, payload.tag, payload.tone),
+        { value: text, tag, tone }
+      )
+      // Let the 180ms fade/slide-in finish before measuring the subtitle box.
+      await stage.waitForTimeout(DRY ? 280 : 220)
       await assertSubtitleFits(id)
       if (action) await action()
       const dur = durationOf(id)
@@ -1012,7 +1056,7 @@ const main = async () => {
       if (targetEnd > now) await stage.waitForTimeout(targetEnd - now)
       const endMs = recNow()
       await stage.evaluate(() => window.demo.hideSubtitle())
-      const cue = { id, text, startMs, endMs }
+      const cue = { id, text, tag, startMs, endMs }
       if (tts[id]) cue.audio = tts[id].wav
       cues.push(cue)
       log(
@@ -1026,7 +1070,6 @@ const main = async () => {
       const ch = copy.chapters[chapterKey]
       assert(ch, `Missing chapter copy: ${chapterKey}`)
       await stage.evaluate(() => {
-        window.demo.hideCaption()
         window.demo.hideSubtitle()
         window.demo.hideToast()
         window.demo.clearFocus()
@@ -1098,7 +1141,6 @@ const main = async () => {
           await wait(70)
           await stage.locator('#ext-btn').click()
           await wait(620)
-          await caption(copy.captions.hero, 'hero')
           posterAt = Math.max(0.5, recNow() / 1000 + 0.35)
           await wait(320)
         },
@@ -1150,7 +1192,6 @@ const main = async () => {
             `History should gain exactly one clean entry after typing: ${JSON.stringify(historyAfterTyping)}`
           )
           await stage.evaluate(() => window.demo.clearFocus())
-          await caption(copy.captions.live, 'live')
           await wait(220)
         },
         { gap: 140 }
@@ -1169,7 +1210,6 @@ const main = async () => {
         async () => {
           await stage.evaluate(() => window.demo.setScene('options'))
           await wait(650)
-          await caption(copy.captions.controls, 'controls')
           await wait(240)
           await selectLoc(optionsSelects.nth(0), 'squares', { after: 240 })
           await selectLoc(optionsSelects.nth(1), 'square', { after: 240 })
@@ -1182,7 +1222,6 @@ const main = async () => {
       await narrate(
         'styleLogo',
         async () => {
-          await caption(copy.captions.logo, 'logo')
           await wait(240)
           const logoBox = options.locator('label[for="logo"]')
           await pointAt(logoBox)
@@ -1195,7 +1234,6 @@ const main = async () => {
           await wait(420)
           await stage.evaluate(() => window.demo.clearFocus())
 
-          await caption(copy.captions.save, 'save')
           await wait(240)
           // Exclude the Pro license row (`.mt-3.flex.items-center.gap-3`),
           // which also contains a single button ("Deactivate" on Pro).
@@ -1273,7 +1311,6 @@ const main = async () => {
       await narrate(
         'exportPng',
         async () => {
-          await caption(copy.captions.exportPng, 'exportPng')
           await wait(240)
           const caret = popup.locator('button[aria-haspopup="menu"]')
           await clickLoc(caret, { after: 180 })
@@ -1333,7 +1370,6 @@ const main = async () => {
       await narrate(
         'exportSvg',
         async () => {
-          await caption(copy.captions.exportSvg, 'exportSvg')
           await wait(240)
           const svgButton = popup.getByRole('button', {
             name: 'SVG',
@@ -1394,7 +1430,6 @@ const main = async () => {
           await clickLoc(tabs.nth(1), { after: 220 })
           const textarea = popup.locator('textarea')
           await textarea.waitFor({ state: 'visible' })
-          await caption(copy.captions.batch, 'batch')
           await wait(240)
           await clickLoc(textarea, { after: 100 })
           await textarea.fill(
@@ -1447,7 +1482,6 @@ const main = async () => {
         async () => {
           await clickLoc(tabs.nth(3), { after: 260 })
           await popup.locator('ul li button').first().waitFor({ state: 'visible' })
-          await caption(copy.captions.history, 'history')
           await wait(240)
           const searchInput = popup.locator('input.chromium-input').first()
           await clickLoc(searchInput, { after: 100 })
@@ -1483,7 +1517,6 @@ const main = async () => {
           await selectLoc(contentType, 'vcard', { after: 200 })
           const inputs = popup.locator('div.flex.flex-col.gap-2 > input')
           await inputs.first().waitFor({ state: 'visible' })
-          await caption(copy.captions.vcard, 'vcard')
           await wait(240)
           await clickLoc(inputs.nth(0), { after: 80 })
           const values = [
@@ -1530,7 +1563,6 @@ const main = async () => {
           await selectLoc(contentType, 'event', { after: 200 })
           const inputs = popup.locator('div.flex.flex-col.gap-2 > input')
           await inputs.first().waitFor({ state: 'visible' })
-          await caption(copy.captions.event, 'event')
           await wait(240)
           await clickLoc(inputs.nth(0), { after: 80 })
           const values = [
@@ -1579,7 +1611,6 @@ const main = async () => {
             .first()
           const chooseButton = scanView.locator('button').first()
           await chooseButton.waitFor({ state: 'visible' })
-          await caption(copy.captions.decode, 'decode')
           await wait(240)
           await pointAt(chooseButton)
           await stage.evaluate(() => window.demo.clickFx())
@@ -1605,7 +1636,6 @@ const main = async () => {
       await narrate(
         'decodeBack',
         async () => {
-          await caption(copy.captions.decodeBack, 'decodeBack')
           await wait(240)
           const generateQrButton = popup
             .locator('div.flex.flex-1.flex-col.gap-3.px-4.py-3')
@@ -1630,7 +1660,6 @@ const main = async () => {
       // Outro
       // ---------------------------------------------------------------
       await stage.evaluate(() => {
-        window.demo.hideCaption()
         window.demo.hideSubtitle()
         window.demo.hideCursor()
         window.demo.hideTooltip()

@@ -62,14 +62,17 @@ Rules of thumb:
    - `htmlLang`: e.g. `ja`.
    - `voice`: `{ "provider": "edge", "name": "<edge voice>", "rate": "+4%",
      "pitch": "+0Hz", "say": { "name": "<say fallback>", "rate": <wpm> } }`.
-3. Translate `stage`, `chapters`, `captions`, `toasts`, `outro`, `narration`.
+3. Translate `stage`, `chapters`, `toasts`, `outro`, `narration`.
    - Keep HTML snippets (`<span class="kbd">`, `<strong>`, `<kbd>`) in stage,
      checklist, outro items.
    - Keep `{w}`, `{h}`, `{kb}` placeholders in `toasts`.
    - Keep UI selectors/assertions locale-independent (no text lookups).
    - `narration` entries may be a string (subtitle = TTS) or
      `{ "text": "<subtitle>", "tts": "<spoken form>" }` for symbols/numbers.
-4. Run `--dry`. Fix layout overflows (subtitle >2 lines, caption truncated,
+     Add `tag` + `tone` (`"free"`/`"pro"`/`"new"`) to show the tier chip inside
+     the subtitle bar, e.g. `{ "text": "...", "tag": "Pro", "tone": "pro" }`.
+     Do not add a separate caption sentence that repeats the narration.
+4. Run `--dry`. Fix layout overflows (subtitle >2 lines, tag clipped,
    outro overflow) by shortening text; adjust `body.lang-*` CSS only if needed.
 5. Record, inspect frames, verify duration is still ~60 s.
 

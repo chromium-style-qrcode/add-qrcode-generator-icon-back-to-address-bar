@@ -57,73 +57,6 @@
       "desc": "批量导出 ZIP、联系人名片与日历事件二维码，还有可搜索的历史记录。"
     }
   },
-  "captions": {
-    "hero": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "点一下工具栏，当前网页的二维码立刻生成。"
-    },
-    "live": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "输入任意网址或文字，二维码实时更新。"
-    },
-    "controls": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "选择模块形状、定位角样式和颜色……"
-    },
-    "logo": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "换上自己的中心 Logo，或者保留 Chrome 小恐龙。"
-    },
-    "save": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "点击保存，实时预览立刻生效。"
-    },
-    "exportPng": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "2.0 新增：PNG 支持 1×、2×、4×，原生渲染，不是简单放大。"
-    },
-    "exportSvg": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "还能导出干净、可无限缩放的 SVG 矢量图。"
-    },
-    "batch": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "批量生成：每行一个条目，一次打包成 ZIP。"
-    },
-    "history": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "历史记录可搜索，Pro 最多保留最近 500 条。"
-    },
-    "vcard": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "联系人二维码（vCard）：扫码即可保存姓名、电话、邮箱和公司。"
-    },
-    "event": {
-      "tag": "Pro",
-      "tone": "pro",
-      "text": "日历事件二维码：扫一下就能把日程添加到日历。"
-    },
-    "decode": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "从任意图片解码二维码，也能直接扫描当前网页。"
-    },
-    "decodeBack": {
-      "tag": "免费",
-      "tone": "free",
-      "text": "把解码结果一键还原成自己的个性化二维码。"
-    }
-  },
   "toasts": {
     "pngSub": "{w} × {h} 像素 · 原生 4× 渲染",
     "svgSub": "可缩放矢量 · {kb} KB",
@@ -134,33 +67,85 @@
       "text": "二维码生成器 2.0 来了。",
       "tts": "二维码生成器二点零来了。"
     },
-    "hero": "点一下工具栏，当前网页秒变二维码。",
-    "live": "输入网址或文字，二维码实时更新。",
-    "styleIntro": "样式随心定制。",
-    "styleControls": "选择模块形状、定位角和颜色。",
+    "hero": {
+      "text": "点一下工具栏，当前网页秒变二维码。",
+      "tag": "免费",
+      "tone": "free"
+    },
+    "live": {
+      "text": "输入网址或文字，二维码实时更新。",
+      "tag": "免费",
+      "tone": "free"
+    },
+    "styleIntro": {
+      "text": "样式随心定制。",
+      "tag": "免费",
+      "tone": "free"
+    },
+    "styleControls": {
+      "text": "选择模块形状、定位角和颜色。",
+      "tag": "免费",
+      "tone": "free"
+    },
     "styleLogo": {
       "text": "换上 Logo，保存后立刻生效。",
-      "tts": "换上标志，保存后立刻生效。"
+      "tts": "换上标志，保存后立刻生效。",
+      "tag": "免费",
+      "tone": "free"
     },
     "exportIntro": {
       "text": "2.0 新增高清导出。",
-      "tts": "二点零新增高清导出。"
+      "tts": "二点零新增高清导出。",
+      "tag": "Pro",
+      "tone": "pro"
     },
     "exportPng": {
       "text": "PNG 支持 1×、2×、4×，原生更清晰。",
-      "tts": "PNG 支持一倍、两倍、四倍，原生更清晰。"
+      "tts": "PNG 支持一倍、两倍、四倍，原生更清晰。",
+      "tag": "Pro",
+      "tone": "pro"
     },
-    "exportSvg": "还能导出 SVG 矢量图。",
-    "proIntro": "Pro 还有更多效率工具。",
-    "batch": "批量生成，每行一条，打包成 ZIP。",
+    "exportSvg": {
+      "text": "还能导出 SVG 矢量图。",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "proIntro": {
+      "text": "Pro 还有更多效率工具。",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "batch": {
+      "text": "批量生成，每行一条，打包成 ZIP。",
+      "tag": "Pro",
+      "tone": "pro"
+    },
     "history": {
       "text": "历史记录可搜索，Pro 最多保留 500 条。",
-      "tts": "历史记录可搜索，Pro 最多保留五百条。"
+      "tts": "历史记录可搜索，Pro 最多保留五百条。",
+      "tag": "Pro",
+      "tone": "pro"
     },
-    "vcard": "联系人二维码，扫码保存姓名、电话、邮箱。",
-    "event": "日历事件二维码，扫码添加日程。",
-    "decode": "上传图片，就能读出二维码。",
-    "decodeBack": "还能一键还原成自己的二维码。",
+    "vcard": {
+      "text": "联系人二维码，扫码保存姓名、电话、邮箱。",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "event": {
+      "text": "日历事件二维码，扫码添加日程。",
+      "tag": "Pro",
+      "tone": "pro"
+    },
+    "decode": {
+      "text": "上传图片，就能读出二维码。",
+      "tag": "免费",
+      "tone": "free"
+    },
+    "decodeBack": {
+      "text": "还能一键还原成自己的二维码。",
+      "tag": "免费",
+      "tone": "free"
+    },
     "outro1": "免费版够用，Pro 解锁高清导出和批量。",
     "outro2": "应用商店免费安装，二维码本地生成。"
   },

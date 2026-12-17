@@ -4,10 +4,8 @@
   var ring = document.getElementById('focus-ring')
   var extBtn = document.getElementById('ext-btn')
   var tooltip = document.getElementById('ext-tooltip')
-  var caption = document.getElementById('caption')
-  var captionTag = document.getElementById('caption-tag')
-  var captionText = document.getElementById('caption-text')
   var subtitle = document.getElementById('subtitle')
+  var subtitleTag = document.getElementById('subtitle-tag')
   var subtitleText = document.getElementById('subtitle-text')
   var chapter = document.getElementById('chapter')
   var toast = document.getElementById('toast')
@@ -148,28 +146,19 @@
     closePopup: function () {
       body.classList.remove('popup-open')
     },
-    caption: function (tag, textValue, tone) {
-      if (!textValue) {
-        caption.classList.remove('visible')
-        return
-      }
-      if (tag) {
-        captionTag.textContent = tag
-        captionTag.style.display = 'inline-flex'
-        captionTag.className = tone || 'free'
-      } else {
-        captionTag.style.display = 'none'
-      }
-      captionText.textContent = textValue
-      caption.classList.add('visible')
-    },
-    hideCaption: function () {
-      caption.classList.remove('visible')
-    },
-    subtitle: function (value) {
+    // Single bottom overlay: subtitles carry the narration sentence, with an
+    // optional Free/Pro tag chip so no second caption line is ever shown.
+    subtitle: function (value, tag, tone) {
       if (!value) {
         subtitle.classList.remove('visible')
         return
+      }
+      if (tag) {
+        subtitleTag.textContent = tag
+        subtitleTag.style.display = 'inline-flex'
+        subtitleTag.className = tone || 'free'
+      } else {
+        subtitleTag.style.display = 'none'
       }
       subtitleText.textContent = value
       subtitle.classList.add('visible')
