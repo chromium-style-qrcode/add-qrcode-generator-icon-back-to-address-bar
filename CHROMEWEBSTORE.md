@@ -35,11 +35,20 @@ English
 | Asset | Dimensions | Status | Filename |
 |-------|-----------|--------|----------|
 | Store Icon [REQUIRED] | 128×128 PNG | ✅ Ready | `public/icon/128.png` |
-| Screenshot 1 [REQUIRED] | 1280×800 or 640×400 | ⬜ Not created | |
-| Screenshot 2 [RECOMMENDED] | 1280×800 or 640×400 | ⬜ Not created | |
-| Screenshot 3 [RECOMMENDED] | 1280×800 or 640×400 | ⬜ Not created | |
-| Small Promo Tile [RECOMMENDED] | 440×280 | ⬜ Not created | |
-| Marquee Promo Tile | 1400×560 | ⬜ Not created | |
+| Screenshot 1 — hero / free | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/01-hero.png` |
+| Screenshot 2 — style customization (free) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/02-style-customization.png` |
+| Screenshot 3 — high-resolution export (Pro) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/03-high-res-export.png` |
+| Screenshot 4 — Pro toolkit (Pro) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/04-pro-toolkit.png` |
+| Screenshot 5 — decode & shortcuts (free) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/05-decode-shortcuts.png` |
+| Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | `promo/promo_small_440x280.png` |
+| Marquee Promo Tile | 1400×560 | ✅ Ready | `promo/promo_large_1400x560.png` |
+| Promotional Video (global) | YouTube URL | ✅ Live | https://www.youtube.com/watch?v=5jD7RR91duk |
+
+Regenerate the screenshots (requires `pnpm exec playwright install chromium` once):
+
+```bash
+pnpm screenshots
+```
 
 ### Screenshot Notes
 - Screenshot 1: The popup showing a QR code generated for the current page URL (with the Chrome dinosaur center logo).
