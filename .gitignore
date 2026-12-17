@@ -11,6 +11,11 @@ node_modules
 .output
 stats.html
 stats-*.json
+
+# Playwright
+test-results
+playwright-report
+blob-report
 .wxt/*
 web-ext.config.ts
 
