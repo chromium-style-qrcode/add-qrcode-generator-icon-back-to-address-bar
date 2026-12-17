@@ -11,9 +11,14 @@ No. The video has three independently localizable layers:
 
 1. **UI language** (what the real popup/options render — requires re-recording;
    automated by this skill: one command per locale once copy exists).
-2. **Voiceover** (TTS per locale; macOS `say` voices available: `Tingting`
-   zh_CN, `Meijia`/`Sinji` zh_TW-ish, `Kyoko` ja, `Thomas`/`Amélie` fr,
- `Lekha` hi, `Luciana` pt_BR — verify with `say -v '?'`).
+2. **Voiceover** (neural TTS per locale; default `edge-tts` voices:
+   `zh-CN-XiaoxiaoNeural` zh-CN, `en-US-AvaNeural` en-US; other options include
+   `zh-CN-YunxiNeural`/`YunyangNeural`, `zh-TW-HsiaoChenNeural`/
+   `HsiaoYuNeural`, `ja-JP-NanamiNeural`/`KeitaNeural`,
+   `fr-FR-DeniseNeural`/`HenriNeural`, `hi-IN-SwaraNeural`/`MadhurNeural`,
+   `pt-BR-FranciscaNeural`/`AntonioNeural` — list with
+   `uvx edge-tts --list-voices`. Offline fallback `--tts say` uses macOS
+   `say` voices: `Tingting` zh_CN, `Meijia` zh_TW, `Kyoko` ja, etc.).
 3. **Subtitles** (burned-in + SRT/VTT; cheapest layer — text only).
 
 Recommended tiers for this project:
@@ -55,7 +60,8 @@ Rules of thumb:
      (`ja`, `zh_TW`, `fr`, `hi`, `pt_BR`, `zh_CN`, `en`).
    - `playwrightLocale`: e.g. `ja-JP` (only affects `Intl`/formatters).
    - `htmlLang`: e.g. `ja`.
-   - `voice`: `{ "name": "<say voice>", "rate": <wpm> }`.
+   - `voice`: `{ "provider": "edge", "name": "<edge voice>", "rate": "+4%",
+     "pitch": "+0Hz", "say": { "name": "<say fallback>", "rate": <wpm> } }`.
 3. Translate `stage`, `chapters`, `captions`, `toasts`, `outro`, `narration`.
    - Keep HTML snippets (`<span class="kbd">`, `<strong>`, `<kbd>`) in stage,
      checklist, outro items.

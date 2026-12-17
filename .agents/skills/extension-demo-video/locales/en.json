@@ -7,8 +7,14 @@
     "title": "QR Code Generator 2.0 — Demo"
   },
   "voice": {
-    "name": "Samantha",
-    "rate": 196
+    "provider": "edge",
+    "name": "en-US-AvaNeural",
+    "rate": "+6%",
+    "pitch": "+0Hz",
+    "say": {
+      "name": "Samantha",
+      "rate": 196
+    }
   },
   "stage": {
     "tabTitle": "QR Code Generator · 2.0",

@@ -4,7 +4,7 @@ description: >
   Produce or update a localized, narrated, subtitled product demo video of this
   Chrome extension (QR Code Generator 2.0) by driving the real built MV3
   extension with Playwright page.screencast inside a staged Chrome-like frame,
-  then adding macOS TTS voiceover, burned-in + SRT/VTT subtitles, and an
+  then adding Edge neural TTS voiceover, burned-in + SRT/VTT subtitles, and an
   original synthesized music bed. Use when asked to record, re-record, localize
   (zh-CN, en, ...), add narration/music/subtitles to, or refresh the Chrome Web
   Store / V2EX / YouTube promo demo video.
@@ -15,9 +15,10 @@ description: >
 One command records a complete localized promo video from the **real built
 extension** (`.output/chrome-mv3`): a 1280×800 staged Chrome browser wraps the
 actual popup and options pages; every feature is exercised with real clicks,
-downloads, decodes and storage assertions. macOS `say` records the voiceover,
-`ffmpeg` mixes it with an original synthesized music bed (ducked under speech),
-and Playwright's screencast API captures the burned-in subtitles frame by frame.
+downloads, decodes and storage assertions. Edge neural TTS (`edge-tts`, no API
+key) records the voiceover, `ffmpeg` mixes it with an original synthesized music
+bed (ducked under speech), and Playwright's screencast API captures the
+burned-in subtitles frame by frame.
 
 ## Deliverables
 
@@ -39,11 +40,19 @@ session folder (or the user's requested folder), not in the repo.
   the real build and source tree are never modified).
 - `pnpm exec playwright install chromium` (once; Playwright 1.66+ channel
   `chromium` supports `page.screencast`).
-- macOS `say` (TTS) and voices: `Tingting` (zh-CN, built in), `Samantha`
-  (en-US). Check with `say -v '?'`.
+- **Edge neural TTS** for the voiceover: install once with
+  `uv tool install edge-tts` (or `pipx install edge-tts` / `pip install edge-tts`);
+  the script also falls back to `uvx --quiet edge-tts` if `edge-tts` is not on
+  PATH. Requires network access only while synthesizing the 18 clips; no API
+  key or account. Default voices: `zh-CN-XiaoxiaoNeural` (zh-CN, warm female)
+  and `en-US-AvaNeural` (en-US, warm female) — same brand persona in both
+  languages.
+- Offline fallback: macOS `say` (`--tts say`) with `Tingting` (zh-CN) /
+  `Samantha` (en-US). Check installed voices with `say -v '?'`. Robotic
+  compared with neural voices; only use when offline is unavoidable.
 - `ffmpeg` / `ffprobe` (H.264, AAC, loudnorm, volumedetect) and `python3`
   (standard library only; audio scripts use no third-party packages).
-- No network access and no external music/sound assets are needed.
+- No external music/sound assets are needed (the bed is synthesized locally).
 
 ## Commands
 
@@ -61,8 +70,10 @@ node .agents/skills/extension-demo-video/scripts/record-demo.mjs \
 node .agents/skills/extension-demo-video/scripts/record-demo.mjs --lang zh-CN --dry
 ```
 
-Other flags: `--name <basename>`, `--voice <name>`, `--rate <wpm>`,
+Other flags: `--name <basename>`, `--tts edge|say`, `--voice <name>`,
+`--rate <value>` (Edge: `+4%`; say: wpm), `--pitch <value>` (Edge),
 `--no-audio` (silent video + subtitles), `--no-music` (voice only).
+Example offline fallback: `--lang zh-CN --tts say --voice Tingting --rate 212`.
 
 Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 (~15 s synthesizing music + ~60 s recording + ~10 s mixing).
@@ -92,10 +103,14 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
    `chrome.i18n` renders that UI language regardless of the host OS language.
    (Playwright's `locale` option and `--lang` do **not** change `chrome.i18n`
    on macOS — verified.)
-2. **Voice first.** Each narration cue is synthesized with `say` and converted
-   to 44.1 kHz mono WAV; its duration is known before recording. Optional
-   `{"text": "...", "tts": "..."}` objects keep readable subtitles while giving
-   TTS a natural spoken form (`1×` → "one times"/"一倍", `2.0` → "二点零").
+2. **Voice first.** Each narration cue is synthesized with Edge neural TTS
+   (`edge-tts --voice ... --rate=+4% --write-media cue.mp3`, retried up to 4
+   times), then `ffmpeg` trims leading/trailing silence
+   (`silenceremove` + `areverse`) and converts to 44.1 kHz mono WAV; its
+   duration is known before recording. Optional `{"text": "...", "tts": "..."}`
+   objects keep readable subtitles while giving TTS a natural spoken form
+   (`1×` → "one times"/"一倍", `2.0` → "二点零"). `--tts say` swaps in macOS
+   `say` without changing anything else.
 3. **Narration-driven pacing.** `narrate(id, action)` shows the subtitle bar,
    checks it fits, runs the visual actions, then holds until the voice clip
    plus gap has elapsed. Chapter cards stay visible for the chapter narration.
@@ -199,8 +214,19 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
   composition (no samples, no third-party assets), safe for YouTube/CWS.
 - **ffmpeg build may lack libass/drawtext.** Burn subtitles in the HTML stage
   (as done here) and export SRT/VTT; do not rely on `subtitles=`/`drawtext`.
+- **Voice quality & consistency.** Prefer Edge neural voices over `say`;
+  `Tingting`/`Samantha` sound noticeably robotic and make mixed
+  Chinese/English tech terms (PNG, SVG, ZIP, Pro) feel disjointed. Keep one
+  warm-female persona per language (`zh-CN-XiaoxiaoNeural` +
+  `en-US-AvaNeural`) and use native locale voices rather than a multilingual
+  voice for the main render (native voices have the best accent). Locale JSON
+  `voice.provider: "edge"` stores `name`, `rate` (`"+4%"` string), `pitch`,
+  and a `say` fallback block.
+- **Edge TTS silence.** Edge clips include ~0.2 s leading and 0.3–0.6 s
+  trailing silence; always trim it before probing duration, otherwise
+  subtitles lag the voice and pacing balloons.
 - **Voice durations.** TTS duration drives pacing; after editing narration,
-  rerun a non-dry recording (or probe with `say`) and confirm total runtime.
+  rerun a non-dry recording (or probe the cues) and confirm total runtime.
 
 ## Verification checklist before handing off
 

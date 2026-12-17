@@ -3,7 +3,9 @@
 // extension (popup + options page) inside a staged Chrome-like browser frame.
 //
 // Pipeline:
-//   1. macOS `say` renders one TTS clip per narration cue (duration known up front).
+//   1. Edge neural TTS (`uvx edge-tts`, no API key) renders one clip per
+//      narration cue; leading/trailing silence is trimmed and duration measured
+//      up front. macOS `say` remains available as an offline fallback (--tts say).
 //   2. Playwright drives the real extension and records the screencast; each
 //      narration cue is held for its voice duration and shows a burned-in subtitle.
 //   3. Subtitles are exported as SRT/VTT; an original synthesized music bed is
@@ -18,8 +20,10 @@
 //   --lang <code>      locale id: en | zh-CN (matches locales/<code>.json)
 //   --out-dir <dir>    output directory (default: <repo>/promo/demo-video)
 //   --name <basename>  output basename (default: qr-code-generator-2.0-demo-<lang>)
-//   --voice <name>     override the locale's macOS TTS voice
-//   --rate <wpm>       override the locale's speaking rate
+//   --tts <engine>     edge (default, neural) | say (offline macOS fallback)
+//   --voice <name>     override the voice (e.g. zh-CN-XiaoxiaoNeural / Tingting)
+//   --rate <value>     override the rate (Edge: +4% / -5%; say: 212 wpm)
+//   --pitch <value>    Edge pitch, default +0Hz
 //   --dry              fast interaction/layout check, no recording or audio
 //   --no-audio         record video + subtitles only (no TTS/music)
 //   --no-music         voiceover only, skip the synthesized music bed
@@ -56,8 +60,32 @@ if (!fs.existsSync(LOCALE_PATH)) {
   )
 }
 const copy = JSON.parse(fs.readFileSync(LOCALE_PATH, 'utf8'))
-const VOICE = getOpt('voice', copy.voice?.name || 'Samantha')
-const RATE = Number(getOpt('rate', copy.voice?.rate || 180))
+
+const normalizeEdgeRate = (value, fallback = '+0%') => {
+  const raw = String(value ?? fallback).trim()
+  if (/^[+-]?\d+(\.\d+)?%$/.test(raw)) {
+    return raw.startsWith('+') || raw.startsWith('-') ? raw : `+${raw}`
+  }
+  if (/^[+-]?\d+(\.\d+)?$/.test(raw)) {
+    const num = Number(raw)
+    return `${num >= 0 ? '+' : ''}${num}%`
+  }
+  return fallback
+}
+const TTS_PROVIDER = getOpt('tts', copy.voice?.provider || 'edge').toLowerCase()
+if (!['edge', 'say'].includes(TTS_PROVIDER)) {
+  throw new Error(`Unknown --tts engine "${TTS_PROVIDER}": use "edge" or "say".`)
+}
+const EDGE_VOICE = getOpt('voice', copy.voice?.name || 'en-US-AvaNeural')
+const EDGE_RATE = normalizeEdgeRate(getOpt('rate', copy.voice?.rate), '+0%')
+const EDGE_PITCH = getOpt('pitch', copy.voice?.pitch || '+0Hz')
+const SAY_VOICE = getOpt(
+  'voice',
+  copy.voice?.say?.name || copy.voice?.name || 'Samantha'
+)
+const SAY_RATE = Number(
+  getOpt('rate', copy.voice?.say?.rate || copy.voice?.rate || 190)
+)
 const OUT_DIR = path.resolve(
   getOpt('out-dir', path.join(ROOT, 'promo', 'demo-video'))
 )
@@ -231,67 +259,169 @@ const makeLogo = async (context) => {
   return logoPath
 }
 
+const commandExists = (command) =>
+  spawnSync('which', [command], { encoding: 'utf8' }).status === 0
+
+const resolveEdgeCommand = () => {
+  if (commandExists('edge-tts')) return { command: 'edge-tts', prefix: [] }
+  if (commandExists('uvx')) return { command: 'uvx', prefix: ['--quiet', 'edge-tts'] }
+  if (commandExists('pipx')) return { command: 'pipx', prefix: ['run', 'edge-tts'] }
+  throw new Error(
+    'Edge neural TTS needs the `edge-tts` CLI. Install it once with ' +
+      '`uv tool install edge-tts` (or `pipx install edge-tts` / `pip install edge-tts`), ' +
+      'or pass `--tts say` to use offline macOS `say` instead.'
+  )
+}
+
+const sleepSync = (ms) => {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+}
+
+const probeDuration = (file) =>
+  Number(
+    execFileSync(
+      'ffprobe',
+      [
+        '-v',
+        'error',
+        '-show_entries',
+        'format=duration',
+        '-of',
+        'default=nw=1:nk=1',
+        file
+      ],
+      { encoding: 'utf8' }
+    ).trim()
+  )
+
 const tts = {}
 const prepareVoice = () => {
   if (DRY || NO_AUDIO) return
-  let voicesOut = ''
-  try {
-    voicesOut = execFileSync('say', ['-v', '?'], { encoding: 'utf8' })
-  } catch {
-    throw new Error(
-      'macOS `say` is required for the voiceover. Use --no-audio to skip narration.'
-    )
-  }
-  const escaped = VOICE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const voiceRe = new RegExp(`^${escaped}(\\s|$)`, 'mi')
-  if (!voiceRe.test(voicesOut)) {
-    throw new Error(
-      `Voice "${VOICE}" was not found. Run \`say -v '?'\` and pass --voice <name>.`
-    )
-  }
   fs.mkdirSync(AUDIO_DIR, { recursive: true })
-  for (const id of NARRATION_IDS) {
-    const entry = copy.narration[id]
-    const ttsText =
-      typeof entry === 'string' ? entry : entry.tts || entry.text
-    const aiff = path.join(AUDIO_DIR, `${id}.aiff`)
-    const wav = path.join(AUDIO_DIR, `${id}.wav`)
-    execFileSync('say', ['-v', VOICE, '-r', String(RATE), '-o', aiff, ttsText])
-    execFileSync('ffmpeg', [
-      '-y',
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-i',
-      aiff,
-      '-ar',
-      '44100',
-      '-ac',
-      '1',
-      '-c:a',
-      'pcm_s16le',
-      wav
-    ])
-    const dur = Number(
-      execFileSync(
-        'ffprobe',
-        [
-          '-v',
-          'error',
-          '-show_entries',
-          'format=duration',
-          '-of',
-          'default=nw=1:nk=1',
-          wav
-        ],
-        { encoding: 'utf8' }
-      ).trim()
+
+  if (TTS_PROVIDER === 'edge') {
+    const { command, prefix } = resolveEdgeCommand()
+    log(
+      `voiceover engine: edge neural TTS (${EDGE_VOICE}, rate ${EDGE_RATE}, pitch ${EDGE_PITCH})`
     )
-    assert(
-      Number.isFinite(dur) && dur > 0.3,
-      `TTS produced an unexpected duration for "${id}": ${dur}`
-    )
-    tts[id] = { wav, durMs: Math.round(dur * 1000), text: ttsText }
+    for (const id of NARRATION_IDS) {
+      const entry = copy.narration[id]
+      const ttsText =
+        typeof entry === 'string' ? entry : entry.tts || entry.text
+      const mp3 = path.join(AUDIO_DIR, `${id}.mp3`)
+      const wav = path.join(AUDIO_DIR, `${id}.wav`)
+      let ok = false
+      let lastErr = ''
+      for (let attempt = 1; attempt <= 4; attempt++) {
+        fs.rmSync(mp3, { force: true })
+        const res = spawnSync(
+          command,
+          [
+            ...prefix,
+            '--voice',
+            EDGE_VOICE,
+            `--rate=${EDGE_RATE}`,
+            `--pitch=${EDGE_PITCH}`,
+            '--text',
+            ttsText,
+            '--write-media',
+            mp3
+          ],
+          { encoding: 'utf8', timeout: 45000 }
+        )
+        if (
+          res.status === 0 &&
+          fs.existsSync(mp3) &&
+          fs.statSync(mp3).size > 1000
+        ) {
+          ok = true
+          break
+        }
+        lastErr = `${res.stderr || ''} ${res.stdout || ''}`.trim()
+        if (attempt < 4) sleepSync(700 * attempt)
+      }
+      assert(
+        ok,
+        `edge-tts failed for "${id}" after 4 attempts: ${lastErr || 'unknown error'}`
+      )
+      // Trim Edge's ~0.2 s leading / ~0.4 s trailing silence so subtitles and
+      // voice start on the same frame and pacing reflects real speech length.
+      execFileSync('ffmpeg', [
+        '-y',
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-i',
+        mp3,
+        '-af',
+        'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,aresample=44100',
+        '-ac',
+        '1',
+        '-c:a',
+        'pcm_s16le',
+        wav
+      ])
+      const dur = probeDuration(wav)
+      assert(
+        Number.isFinite(dur) && dur > 0.3,
+        `TTS produced an unexpected duration for "${id}": ${dur}`
+      )
+      tts[id] = { wav, durMs: Math.round(dur * 1000), text: ttsText }
+    }
+  } else {
+    log(`voiceover engine: macOS say (${SAY_VOICE}, rate ${SAY_RATE})`)
+    let voicesOut = ''
+    try {
+      voicesOut = execFileSync('say', ['-v', '?'], { encoding: 'utf8' })
+    } catch {
+      throw new Error(
+        'macOS `say` is required for --tts say. Use --no-audio to skip narration.'
+      )
+    }
+    const escaped = SAY_VOICE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const voiceRe = new RegExp(`^${escaped}(\\s|$)`, 'mi')
+    if (!voiceRe.test(voicesOut)) {
+      throw new Error(
+        `Voice "${SAY_VOICE}" was not found. Run \`say -v '?'\` and pass --voice <name>.`
+      )
+    }
+    for (const id of NARRATION_IDS) {
+      const entry = copy.narration[id]
+      const ttsText =
+        typeof entry === 'string' ? entry : entry.tts || entry.text
+      const aiff = path.join(AUDIO_DIR, `${id}.aiff`)
+      const wav = path.join(AUDIO_DIR, `${id}.wav`)
+      execFileSync('say', [
+        '-v',
+        SAY_VOICE,
+        '-r',
+        String(SAY_RATE),
+        '-o',
+        aiff,
+        ttsText
+      ])
+      execFileSync('ffmpeg', [
+        '-y',
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-i',
+        aiff,
+        '-ar',
+        '44100',
+        '-ac',
+        '1',
+        '-c:a',
+        'pcm_s16le',
+        wav
+      ])
+      const dur = probeDuration(wav)
+      assert(
+        Number.isFinite(dur) && dur > 0.3,
+        `TTS produced an unexpected duration for "${id}": ${dur}`
+      )
+      tts[id] = { wav, durMs: Math.round(dur * 1000), text: ttsText }
+    }
   }
   log(
     'voiceover:',

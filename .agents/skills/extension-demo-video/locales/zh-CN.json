@@ -7,8 +7,14 @@
     "title": "二维码生成器 2.0 — 功能演示"
   },
   "voice": {
-    "name": "Tingting",
-    "rate": 212
+    "provider": "edge",
+    "name": "zh-CN-XiaoxiaoNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz",
+    "say": {
+      "name": "Tingting",
+      "rate": 212
+    }
   },
   "stage": {
     "tabTitle": "二维码生成器 · 2.0",
