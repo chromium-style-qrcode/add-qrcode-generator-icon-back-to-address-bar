@@ -9,10 +9,8 @@ export const PRO_FEATURES = [
   'svgExport',
   'highResExport',
   'batchExport',
-  'eccLevels',
-  'themes',
   'vcardEvents',
-  'unlimitedHistory'
+  'extendedHistory'
 ] as const
 
 export type ProFeature = (typeof PRO_FEATURES)[number]

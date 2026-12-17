@@ -73,6 +73,10 @@ history_clear: Effacer
 pro_locked_hint: Fonction Pro. Passez à la version Pro pour la débloquer
 export_svg: SVG
 export_svg_pro: SVG Pro
+download_options: Options de téléchargement
+download_png_1x: PNG 1×
+download_png_2x: PNG 2×
+download_png_4x: PNG 4×
 options_pro_title: Passer à Pro
 license_label: Licence Pro
 license_activate: Activer

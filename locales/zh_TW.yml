@@ -73,6 +73,10 @@ history_clear: 清空
 pro_locked_hint: 這是 Pro 功能，升級後解鎖
 export_svg: SVG
 export_svg_pro: SVG Pro
+download_options: 下載選項
+download_png_1x: PNG 1×
+download_png_2x: PNG 2×
+download_png_4x: PNG 4×
 options_pro_title: 升級到 Pro
 license_label: Pro 授權
 license_activate: 啟用

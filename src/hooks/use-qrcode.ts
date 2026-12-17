@@ -116,6 +116,10 @@ interface QRCodeState {
   qrData: Uint8Array | null
   qrSize: number
   originalSize: number
+  /** True once the WASM generator is initialized and ready to generate. */
+  wasmReady: boolean
+  /** Bumped whenever style config is (re)loaded so the canvas re-renders. */
+  styleVersion: number
 }
 
 interface QRCodeActions {
@@ -131,7 +135,9 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
     qrData: null,
     errorType: null,
     originalSize: 0,
-    isLoading: false
+    isLoading: false,
+    wasmReady: false,
+    styleVersion: 0
   })
   const wasmModuleRef = useRef<WasmQRGenerator>(null)
 
@@ -141,7 +147,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
       try {
         setState((prev) => ({ ...prev, isLoading: true }))
         wasmModuleRef.current = await loadWasmModule()
-        setState((prev) => ({ ...prev, isLoading: false }))
+        setState((prev) => ({ ...prev, isLoading: false, wasmReady: true }))
       } catch (error) {
         setState((prev) => ({
           ...prev,
@@ -165,6 +171,10 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         moduleColor = result.foregroundColor || DEFAULT_CONFIG.foregroundColor
         backgroundColor = result.backgroundColor || DEFAULT_CONFIG.backgroundColor
         loadCustomLogoFromDataUrl(result.customLogo)
+        setState((prev) => ({
+          ...prev,
+          styleVersion: prev.styleVersion + 1
+        }))
       }
 
       // Initial load
@@ -198,7 +208,8 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         error: null,
         qrData: null,
         errorType: null,
-        originalSize: 0
+        originalSize: 0,
+        isLoading: false
       }))
       return
     }
@@ -223,7 +234,10 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
     }))
 
     try {
-      if (!wasmModuleRef.current) return
+      if (!wasmModuleRef.current) {
+        setState((prev) => ({ ...prev, isLoading: false }))
+        return
+      }
 
       const centerImage = shouldShowLogo
         ? wasmModuleRef.current.CenterImage.Dino
@@ -384,6 +398,10 @@ const drawRoundRect = (
   fillStyle: string
 ) => {
   ctx.fillStyle = fillStyle
+  if (radius <= 0) {
+    ctx.fillRect(x, y, width, height)
+    return
+  }
   ctx.beginPath()
   ctx.roundRect(x, y, width, height, radius)
   ctx.fill()
@@ -400,7 +418,7 @@ const drawLocators = (
 ) => {
   const chromiumModuleSize = 10
   const scaleFactor = modulePixelSize / chromiumModuleSize
-  const radius = 10 * scaleFactor
+  const radius = currentLocatorStyle === 'square' ? 0 : 10 * scaleFactor
 
   const drawOneLocator = (leftXModules: number, topYModules: number) => {
     // Outermost square, 7x7 modules
@@ -583,7 +601,8 @@ const drawCenterImage = (
   )
 }
 
-// Draw a custom uploaded image centered with the same sizing rules as the dino.
+// Draw a custom uploaded image centered inside the same box as the dino,
+// scaled to fit while preserving its aspect ratio.
 const drawCustomImage = (
   ctx: CanvasRenderingContext2D,
   canvasBounds: { x: number; y: number; width: number; height: number },
@@ -594,8 +613,13 @@ const drawCustomImage = (
   const chromiumModuleSize = 10
   const scaleFactor = modulePixelSize / chromiumModuleSize
   const pixelsPerDinoTile = Math.round(DINO_TILE_SIZE_PIXELS * scaleFactor)
-  const widthPx = pixelsPerDinoTile * kDinoWidth
-  const heightPx = pixelsPerDinoTile * kDinoHeight
+  const boxWidth = pixelsPerDinoTile * kDinoWidth
+  const boxHeight = pixelsPerDinoTile * kDinoHeight
+  const naturalWidth = img.naturalWidth || kDinoWidth
+  const naturalHeight = img.naturalHeight || kDinoHeight
+  const fit = Math.min(boxWidth / naturalWidth, boxHeight / naturalHeight)
+  const widthPx = naturalWidth * fit
+  const heightPx = naturalHeight * fit
   const borderPx = Math.round(2 * scaleFactor)
 
   if (
@@ -653,10 +677,12 @@ const renderQRCodeToCanvasWithSize = (
   ctx: CanvasRenderingContext2D,
   qrData: Uint8Array,
   qrSize: number,
-  originalSize: number
+  originalSize: number,
+  scale = 1
 ) => {
-  const canvasSize =
-    originalSize * MODULE_SIZE_PIXELS + QUIET_ZONE_SIZE_PIXELS * 2
+  const modulePixelSize = MODULE_SIZE_PIXELS * scale
+  const quietZoneSize = QUIET_ZONE_SIZE_PIXELS * scale
+  const canvasSize = originalSize * modulePixelSize + quietZoneSize * 2
   // Set canvas size to match original size with quiet zone
   canvas.height = canvas.width = canvasSize
 
@@ -668,20 +694,30 @@ const renderQRCodeToCanvasWithSize = (
   ctx.imageSmoothingEnabled = false
   ctx.imageSmoothingQuality = 'high'
 
-  renderQRCodeAtSize(ctx, canvasSize, qrData, qrSize, originalSize)
+  renderQRCodeAtSize(ctx, canvasSize, qrData, qrSize, originalSize, scale)
 }
 
 // Helper function to render QR code on canvas
 export const renderQRCodeToCanvas = (
   canvas: HTMLCanvasElement,
-  ...args: [Uint8Array, number, number]
+  qrData: Uint8Array,
+  qrSize: number,
+  originalSize: number,
+  scale = 1
 ) => {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-  // Set canvas size to 240x240px
+  // Set canvas CSS size to 240x240px
   canvas.style.height = canvas.style.width = '240px'
 
-  renderQRCodeToCanvasWithSize(canvas, ctx, ...args)
+  renderQRCodeToCanvasWithSize(
+    canvas,
+    ctx,
+    qrData,
+    qrSize,
+    originalSize,
+    scale
+  )
 }
 
 /**
@@ -723,16 +759,27 @@ export const generateBatchQRCodes = async (
   }
 }
 
+export interface CenterLogoImage {
+  dataUrl: string
+  width: number
+  height: number
+}
+
 /**
  * Produce a PNG data URL of the center logo (the custom logo if set, else the
- * Chromium dinosaur) so the SVG export can embed it. Returns null when no logo
- * should be shown.
+ * Chromium dinosaur) plus its aspect ratio so the SVG export can embed it.
+ * Returns null when no logo should be shown.
  */
-export const getCenterLogoDataUrl = (): string | null => {
-  if (customLogoImage && customLogoImage.complete) {
-    return customLogoImage.src
-  }
+export const getCenterLogoDataUrl = (): CenterLogoImage | null => {
   if (!shouldShowLogo) return null
+
+  if (customLogoImage && customLogoImage.complete) {
+    return {
+      dataUrl: customLogoImage.src,
+      width: customLogoImage.naturalWidth || kDinoWidth,
+      height: customLogoImage.naturalHeight || kDinoHeight
+    }
+  }
 
   const w = kDinoWidth * DINO_TILE_SIZE_PIXELS
   const h = kDinoHeight * DINO_TILE_SIZE_PIXELS
@@ -742,7 +789,11 @@ export const getCenterLogoDataUrl = (): string | null => {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   drawDinoPixelByPixel(ctx, 0, 0, w, h)
-  return canvas.toDataURL('image/png')
+  return {
+    dataUrl: canvas.toDataURL('image/png'),
+    width: kDinoWidth,
+    height: kDinoHeight
+  }
 }
 
 // Render QR code at specific size (for download/copy) - exactly matching Chromium
@@ -751,15 +802,17 @@ const renderQRCodeAtSize = (
   targetSize: number,
   pixelData: Uint8Array,
   size: number,
-  originalSize: number
+  originalSize: number,
+  scale = 1
 ) => {
   // Clear canvas with white background
   ctx.fillStyle = backgroundColor
   ctx.fillRect(0, 0, targetSize, targetSize)
 
-  // Calculate margin and module size exactly like Chromium's RenderBitmap
-  const margin = QUIET_ZONE_SIZE_PIXELS // 40 pixels fixed margin
-  const modulePixelSize = MODULE_SIZE_PIXELS // 10 pixels per module
+  // Calculate margin and module size exactly like Chromium's RenderBitmap,
+  // multiplied by the export scale so high-res output stays crisp.
+  const margin = QUIET_ZONE_SIZE_PIXELS * scale
+  const modulePixelSize = MODULE_SIZE_PIXELS * scale
 
   // Setup paint styles exactly like Chromium
   const paintBlack = { color: moduleColor }
@@ -795,15 +848,24 @@ const renderQRCodeAtSize = (
         const isLocator = isLocatorModule(originalX, originalY, originalSize)
         if (isLocator) continue
 
-        // Draw circle module exactly like Chromium
-        const centerX = margin + (originalX + 0.5) * modulePixelSize
-        const centerY = margin + (originalY + 0.5) * modulePixelSize
-        const radius = modulePixelSize / 2 - 1
-
         ctx.fillStyle = paintBlack.color
-        ctx.beginPath()
-        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
-        ctx.fill()
+        if (currentModuleStyle === 'squares') {
+          ctx.fillRect(
+            margin + originalX * modulePixelSize,
+            margin + originalY * modulePixelSize,
+            modulePixelSize,
+            modulePixelSize
+          )
+        } else {
+          // Draw circle module exactly like Chromium
+          const centerX = margin + (originalX + 0.5) * modulePixelSize
+          const centerY = margin + (originalY + 0.5) * modulePixelSize
+          const radius = modulePixelSize / 2 - scale
+
+          ctx.beginPath()
+          ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
+          ctx.fill()
+        }
       }
     }
   }

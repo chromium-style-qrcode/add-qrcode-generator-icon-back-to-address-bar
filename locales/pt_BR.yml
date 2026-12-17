@@ -73,6 +73,10 @@ history_clear: Limpar
 pro_locked_hint: Recurso Pro. Faça upgrade para desbloquear
 export_svg: SVG
 export_svg_pro: SVG Pro
+download_options: Opções de download
+download_png_1x: PNG 1×
+download_png_2x: PNG 2×
+download_png_4x: PNG 4×
 options_pro_title: Fazer upgrade para Pro
 license_label: Licença Pro
 license_activate: Ativar

@@ -10,10 +10,14 @@ interface QRCodeCanvasProps extends Partial<{
   qrSize: number
   originalSize: number
   qrData: Uint8Array | null
+  styleVersion?: number
 }
 
 export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
-  ({ error, qrData, qrSize, errorType, isLoading, originalSize }, ref) => {
+  (
+    { error, qrData, qrSize, errorType, isLoading, originalSize, styleVersion },
+    ref
+  ) => {
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
     useEffect(() => {
@@ -34,7 +38,7 @@ export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
       canvas.style.height = canvas.style.width = `${size}px`
       ctx.fillStyle = '#FFFFFF' // White background matching Chromium
       ctx.fillRect(0, 0, size, size)
-    }, [qrData, qrSize, originalSize])
+    }, [qrData, qrSize, originalSize, styleVersion])
 
     return (
       <>

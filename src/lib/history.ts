@@ -21,24 +21,40 @@ export const loadHistory = async (): Promise<HistoryItem[]> => {
   return Array.isArray(items) ? items : []
 }
 
-export const addHistoryItem = async (
+// Serialize storage writes so overlapping add/clear calls don't clobber each
+// other (read-modify-write races).
+let writeQueue: Promise<unknown> = Promise.resolve()
+
+const enqueueWrite = <T>(task: () => Promise<T>): Promise<T> => {
+  const run = writeQueue.then(task, task)
+  writeQueue = run.catch(() => {})
+  return run
+}
+
+export const addHistoryItem = (
   text: string,
   plan: Plan = 'free'
-): Promise<void> => {
-  if (!text.trim() || typeof chrome === 'undefined' || !chrome.storage?.local) {
-    return
-  }
+): Promise<void> =>
+  enqueueWrite(async () => {
+    if (
+      !text.trim() ||
+      typeof chrome === 'undefined' ||
+      !chrome.storage?.local
+    ) {
+      return
+    }
 
-  const current = await loadHistory()
-  const next = [
-    { text, ts: Date.now() },
-    ...current.filter((item) => item.text !== text)
-  ].slice(0, getHistoryLimit(plan))
+    const current = await loadHistory()
+    const next = [
+      { text, ts: Date.now() },
+      ...current.filter((item) => item.text !== text)
+    ].slice(0, getHistoryLimit(plan))
 
-  await chrome.storage.local.set({ [HISTORY_KEY]: next })
-}
+    await chrome.storage.local.set({ [HISTORY_KEY]: next })
+  })
 
-export const clearHistory = async (): Promise<void> => {
-  if (typeof chrome === 'undefined' || !chrome.storage?.local) return
-  await chrome.storage.local.remove(HISTORY_KEY)
-}
+export const clearHistory = (): Promise<void> =>
+  enqueueWrite(async () => {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return
+    await chrome.storage.local.remove(HISTORY_KEY)
+  })

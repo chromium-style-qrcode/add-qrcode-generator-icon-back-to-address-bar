@@ -73,6 +73,10 @@ history_clear: साफ़ करें
 pro_locked_hint: यह Pro सुविधा है। अनलॉक करने के लिए अपग्रेड करें
 export_svg: SVG
 export_svg_pro: SVG Pro
+download_options: डाउनलोड विकल्प
+download_png_1x: PNG 1×
+download_png_2x: PNG 2×
+download_png_4x: PNG 4×
 options_pro_title: Pro में अपग्रेड करें
 license_label: Pro लाइसेंस
 license_activate: सक्रिय करें

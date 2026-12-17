@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useMemo } from 'react'
 import clsx from 'clsx'
-import { InfoCircledIcon } from '@radix-ui/react-icons'
+import { ChevronDownIcon, InfoCircledIcon } from '@radix-ui/react-icons'
 import { i18n } from '#i18n'
 
 import {
@@ -24,8 +24,8 @@ import {
 } from '@/src/hooks/use-qrcode'
 import { addHistoryItem } from '@/src/lib/history'
 import { loadPlan } from '@/src/lib/license'
-import { PRICING_URL } from '@/src/lib/pro'
-import { downloadSvg } from '@/src/lib/export'
+import { PRICING_URL, hasFeature } from '@/src/lib/pro'
+import { downloadScaledPng, downloadSvg } from '@/src/lib/export'
 import {
   buildVCard,
   buildVEvent,
@@ -39,6 +39,9 @@ import type { Plan } from '@/src/lib/types'
 
 type Mode = 'text' | 'batch' | 'scan' | 'history'
 type ContentType = 'text' | 'vcard' | 'event'
+type DownloadScale = 1 | 2 | 4
+
+const DOWNLOAD_SCALES: DownloadScale[] = [1, 2, 4]
 
 const TABS = [
   { id: 'text', labelKey: 'tab_link_text' },
@@ -56,13 +59,40 @@ function App() {
   const [eventData, setEventData] = useState<EventData>(DEFAULT_EVENT)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const downloadMenuRef = useRef<HTMLDivElement>(null)
   const [copyFeedback, setCopyFeedback] = useState('')
   const [urlUnavailable, setUrlUnavailable] = useState(false)
   const [plan, setPlan] = useState<Plan>('free')
+  const [downloadScale, setDownloadScale] = useState<DownloadScale>(1)
+  const [downloadMenuOpen, setDownloadMenuOpen] = useState(false)
 
   useEffect(() => {
     void loadPlan().then(setPlan)
   }, [])
+
+  useEffect(() => {
+    if (plan !== 'pro') setDownloadScale(1)
+  }, [plan])
+
+  useEffect(() => {
+    if (!downloadMenuOpen) return
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!downloadMenuRef.current?.contains(event.target as Node)) {
+        setDownloadMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDownloadMenuOpen(false)
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [downloadMenuOpen])
 
   const textToEncode = useMemo(() => {
     if (contentType === 'vcard') return buildVCard(vcardData)
@@ -107,15 +137,17 @@ function App() {
     }, 50)
   }, [])
 
-  // Generate QR code when the encoded text changes (debounced).
+  // Generate QR code when the encoded text changes (debounced). Also re-run
+  // once the WASM module finishes loading so a slow first load can't leave the
+  // canvas blank.
   useEffect(() => {
-    if (mode !== 'text') return
+    if (mode !== 'text' || !qrState.wasmReady) return
     const timer = setTimeout(() => {
       qrActions.generateQRCode(textToEncode)
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [textToEncode, mode, qrActions.generateQRCode])
+  }, [textToEncode, mode, qrState.wasmReady, qrActions.generateQRCode])
 
   // Save successfully generated QR codes to history (deduped, capped).
   useEffect(() => {
@@ -147,26 +179,61 @@ function App() {
     }
   }
 
-  const handleDownload = () => {
-    if (qrState.qrData) {
-      let filename = 'qrcode_chrome.png'
-      if (contentType === 'vcard') {
-        filename = 'qrcode_contact.png'
-      } else if (contentType === 'event') {
-        filename = 'qrcode_event.png'
-      } else {
-        try {
-          const url = new URL(inputValue)
-          if (url.hostname && !/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) {
-            const safeHostname = url.hostname.replace(/[^a-zA-Z0-9.-]/g, '_')
-            filename = `qrcode_${safeHostname}.png`
-          }
-        } catch (e) {
-          // Use default filename if URL parsing fails
+  const buildDownloadFilename = (scale: DownloadScale) => {
+    let filename = 'qrcode_chrome.png'
+    if (contentType === 'vcard') {
+      filename = 'qrcode_contact.png'
+    } else if (contentType === 'event') {
+      filename = 'qrcode_event.png'
+    } else {
+      try {
+        const url = new URL(inputValue)
+        if (url.hostname && !/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) {
+          const safeHostname = url.hostname.replace(/[^a-zA-Z0-9.-]/g, '_')
+          filename = `qrcode_${safeHostname}.png`
         }
+      } catch (e) {
+        // Use default filename if URL parsing fails
       }
-      qrActions.downloadQRCode(filename)
     }
+    return scale === 1
+      ? filename
+      : filename.replace(/\.png$/i, `@${scale}x.png`)
+  }
+
+  const downloadAtScale = (scale: DownloadScale) => {
+    if (!qrState.qrData || !qrState.originalSize) return
+    if (scale !== 1 && !hasFeature(plan, 'highResExport')) {
+      upgrade()
+      return
+    }
+    const filename = buildDownloadFilename(scale)
+    if (scale === 1) {
+      qrActions.downloadQRCode(filename)
+    } else {
+      downloadScaledPng(
+        filename,
+        qrState.qrData,
+        qrState.qrSize,
+        qrState.originalSize,
+        scale
+      )
+    }
+  }
+
+  const handleDownload = () => {
+    setDownloadMenuOpen(false)
+    downloadAtScale(downloadScale)
+  }
+
+  const handleSelectScale = (scale: DownloadScale) => {
+    setDownloadMenuOpen(false)
+    if (scale !== 1 && !hasFeature(plan, 'highResExport')) {
+      upgrade()
+      return
+    }
+    setDownloadScale(scale)
+    downloadAtScale(scale)
   }
 
   const handleExportSvg = () => {
@@ -200,13 +267,27 @@ function App() {
     setContentType(next)
   }
 
-  const { error, qrData, qrSize, errorType, isLoading, originalSize } = qrState
+  const {
+    error,
+    qrData,
+    qrSize,
+    errorType,
+    isLoading,
+    originalSize,
+    styleVersion
+  } = qrState
   const showInputLengthError =
     Boolean(error) && errorType === ErrorType.InputTooLong
   const hasQRData = Boolean(qrData) && qrSize > 0
   const disabled = !hasQRData || Boolean(isLoading)
 
   const showQR = mode === 'text'
+  const canHighResExport = hasFeature(plan, 'highResExport')
+  const scaleLabels: Record<DownloadScale, string> = {
+    1: i18n.t('download_png_1x'),
+    2: i18n.t('download_png_2x'),
+    4: i18n.t('download_png_4x')
+  }
 
   return (
     <div className={`chromium-bubble flex w-80 h-[506px] flex-col p-0 leading-5`}>
@@ -249,6 +330,7 @@ function App() {
             onClick={() => {
               setMode(tab.id)
               setCopyFeedback('')
+              setDownloadMenuOpen(false)
             }}
           >
             {i18n.t(tab.labelKey)}
@@ -266,7 +348,8 @@ function App() {
                   qrSize,
                   errorType,
                   isLoading,
-                  originalSize
+                  originalSize,
+                  styleVersion
                 }}
                 error={error && !showInputLengthError ? error : null}
                 ref={canvasRef}
@@ -331,7 +414,7 @@ function App() {
 
             <div
               className={clsx(
-                'chromium-button-container flex items-center gap-2',
+                'chromium-button-container flex items-center gap-1.5',
                 showInputLengthError || urlUnavailable
                   ? 'with-error'
                   : 'without-error'
@@ -352,22 +435,78 @@ function App() {
               <div className='flex-1' />
               <Button
                 disabled={disabled}
-                className='chromium-button min-h-8 min-w-16 rounded-2xl border px-4 py-2 text-center leading-5 disabled:cursor-not-allowed'
+                className='chromium-button min-h-8 min-w-14 rounded-2xl border px-2 py-2 text-center leading-5 disabled:cursor-not-allowed'
                 onClick={handleCopy}
               >
                 {copyFeedback || i18n.t('copy')}
               </Button>
-              <Button
-                disabled={disabled}
-                className='chromium-button min-h-8 min-w-16 rounded-2xl border px-4 py-2 text-center leading-5 disabled:cursor-not-allowed'
-                onClick={handleDownload}
-              >
-                {i18n.t('download')}
-              </Button>
+              <div className='relative' ref={downloadMenuRef}>
+                <Button
+                  disabled={disabled}
+                  title={
+                    downloadScale === 1
+                      ? undefined
+                      : `${i18n.t('download')} PNG ${downloadScale}×`
+                  }
+                  className='chromium-button min-h-8 min-w-14 rounded-2xl border py-2 pr-5 pl-2 text-center leading-5 disabled:cursor-not-allowed'
+                  onClick={handleDownload}
+                >
+                  {i18n.t('download')}
+                </Button>
+                <button
+                  type='button'
+                  disabled={disabled}
+                  aria-label={i18n.t('download_options')}
+                  aria-haspopup='menu'
+                  aria-expanded={downloadMenuOpen}
+                  className='chromium-caret-button absolute top-1/2 right-0.5 flex h-6 w-4 -translate-y-1/2 items-center justify-center rounded-full disabled:cursor-not-allowed'
+                  onClick={() => setDownloadMenuOpen((open) => !open)}
+                >
+                  <ChevronDownIcon className='h-3 w-3' />
+                </button>
+                {downloadMenuOpen && (
+                  <div
+                    role='menu'
+                    aria-label={i18n.t('download_options')}
+                    className='chromium-download-menu absolute right-0 bottom-full z-20 mb-1 w-40 overflow-hidden rounded-lg border py-1'
+                  >
+                    {DOWNLOAD_SCALES.map((scale) => {
+                      const locked = scale !== 1 && !canHighResExport
+                      return (
+                        <button
+                          key={scale}
+                          type='button'
+                          role='menuitemradio'
+                          aria-checked={downloadScale === scale}
+                          disabled={disabled}
+                          title={locked ? i18n.t('pro_locked_hint') : undefined}
+                          className='chromium-download-menu-item flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs disabled:cursor-not-allowed disabled:opacity-50'
+                          onClick={() => handleSelectScale(scale)}
+                        >
+                          <span className='flex items-center gap-1.5'>
+                            <span
+                              aria-hidden='true'
+                              className='w-3 text-center text-[var(--chromium-focus)]'
+                            >
+                              {downloadScale === scale ? '✓' : ''}
+                            </span>
+                            {scaleLabels[scale]}
+                          </span>
+                          {locked && (
+                            <span className='text-[10px] text-[var(--chromium-secondary-text)]'>
+                              Pro
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
               <Button
                 disabled={disabled}
                 title={plan !== 'pro' ? i18n.t('pro_locked_hint') : undefined}
-                className='chromium-button min-h-8 min-w-16 rounded-2xl border px-4 py-2 text-center leading-5 disabled:cursor-not-allowed'
+                className='chromium-button min-h-8 min-w-14 rounded-2xl border px-2 py-2 text-center leading-5 disabled:cursor-not-allowed'
                 onClick={handleExportSvg}
               >
                 {plan === 'pro' ? i18n.t('export_svg') : i18n.t('export_svg_pro')}

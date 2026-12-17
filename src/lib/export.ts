@@ -1,7 +1,8 @@
 import JSZip from 'jszip'
 import {
   generateBatchQRCodes,
-  renderQRCodeToCanvas
+  renderQRCodeToCanvas,
+  type CenterLogoImage
 } from '../hooks/use-qrcode'
 import type { LocatorStyleOption, ModuleStyleOption } from '../constant/default'
 
@@ -24,16 +25,16 @@ const isLocatorModule = (x: number, y: number, size: number): boolean =>
   (x < LOCATOR && y >= size - LOCATOR)
 
 /**
- * Build an SVG document for the QR matrix. When `logoDataUrl` is provided it
- * is embedded in the center (the logo is raster, so it is inlined as a PNG
- * data URL rather than vectorized).
+ * Build an SVG document for the QR matrix. When `logo` is provided it is
+ * embedded in the center (the logo is raster, so it is inlined as a PNG data
+ * URL rather than vectorized), aspect-fit into the same box as the dino.
  */
 export const qrToSvg = (
   qrData: Uint8Array,
   size: number,
   originalSize: number,
   opts: SvgOptions,
-  logoDataUrl?: string | null
+  logo?: CenterLogoImage | null
 ): string => {
   const hasQuietZone = size > originalSize
   const quietModules = hasQuietZone ? (size - originalSize) / 2 : 0
@@ -102,9 +103,12 @@ export const qrToSvg = (
   locator(0, originalSize - LOCATOR)
 
   // Center logo overlay (drawn last so it sits above the data modules).
-  if (logoDataUrl) {
-    const logoW = 80
-    const logoH = 88
+  if (logo) {
+    const boxW = 80
+    const boxH = 88
+    const fit = Math.min(boxW / logo.width, boxH / logo.height)
+    const logoW = logo.width * fit
+    const logoH = logo.height * fit
     const destX = (total - logoW) / 2
     const destY = (total - logoH) / 2
     const bgLeft = Math.floor((destX - 2) / MODULE) * MODULE
@@ -115,7 +119,7 @@ export const qrToSvg = (
       `<rect x="${bgLeft}" y="${bgTop}" width="${bgRight - bgLeft}" height="${bgBottom - bgTop}" fill="${opts.background}"/>`
     )
     parts.push(
-      `<image href="${logoDataUrl}" x="${destX}" y="${destY}" width="${logoW}" height="${logoH}" preserveAspectRatio="none"/>`
+      `<image href="${logo.dataUrl}" x="${destX}" y="${destY}" width="${logoW}" height="${logoH}" preserveAspectRatio="none"/>`
     )
   }
 
@@ -129,9 +133,9 @@ export const downloadSvg = (
   qrSize: number,
   originalSize: number,
   opts: SvgOptions,
-  logoDataUrl?: string | null
+  logo?: CenterLogoImage | null
 ): void => {
-  const svg = qrToSvg(qrData, qrSize, originalSize, opts, logoDataUrl)
+  const svg = qrToSvg(qrData, qrSize, originalSize, opts, logo)
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -142,8 +146,9 @@ export const downloadSvg = (
 }
 
 /**
- * Render the QR code to `canvas` at a given integer scale factor using
- * nearest-neighbour upscaling, which keeps QR modules crisp (no blurring).
+ * Render the QR code natively at an integer scale factor so high-resolution
+ * exports stay crisp (modules, locators and the center logo are all rendered
+ * at the target pixel size instead of being upscaled).
  */
 export const renderQRCodeScaled = (
   canvas: HTMLCanvasElement,
@@ -152,16 +157,7 @@ export const renderQRCodeScaled = (
   originalSize: number,
   scale: number
 ): void => {
-  const base = document.createElement('canvas')
-  renderQRCodeToCanvas(base, qrData, qrSize, originalSize)
-
-  canvas.width = Math.round(base.width * scale)
-  canvas.height = Math.round(base.height * scale)
-
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  ctx.imageSmoothingEnabled = false
-  ctx.drawImage(base, 0, 0, canvas.width, canvas.height)
+  renderQRCodeToCanvas(canvas, qrData, qrSize, originalSize, scale)
 }
 
 export const downloadScaledPng = (

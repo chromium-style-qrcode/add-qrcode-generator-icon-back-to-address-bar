@@ -73,6 +73,10 @@ history_clear: Clear
 pro_locked_hint: This is a Pro feature. Upgrade to unlock.
 export_svg: SVG
 export_svg_pro: SVG Pro
+download_options: Download options
+download_png_1x: PNG 1×
+download_png_2x: PNG 2×
+download_png_4x: PNG 4×
 options_pro_title: Upgrade to Pro
 license_label: Pro License
 license_activate: Activate
