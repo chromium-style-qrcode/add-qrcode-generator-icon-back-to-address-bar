@@ -1,0 +1,188 @@
+{
+  "lang": "zh-CN",
+  "extensionLocale": "zh_CN",
+  "playwrightLocale": "zh-CN",
+  "htmlLang": "zh-CN",
+  "meta": {
+    "title": "二维码生成器 2.0 — 功能演示"
+  },
+  "voice": {
+    "name": "Tingting",
+    "rate": 212
+  },
+  "stage": {
+    "tabTitle": "二维码生成器 · 2.0",
+    "url": "add-qr-code-generator-icon-back-to-address-bar.dev",
+    "brand": "Chrome 二维码生成器",
+    "eyebrow": "Chromium 风格二维码 · 2.0 版",
+    "h1": "二维码，回到地址栏。",
+    "lead": "为任意网页或文本生成 Chromium 风格二维码——圆形模块、圆角定位图案，中间还有那只 Chrome 小恐龙。",
+    "checklist": [
+      "点击工具栏图标，一步生成",
+      "按下 <span class=\"kbd\">Alt</span> + <span class=\"kbd\">Shift</span> + <span class=\"kbd\">Q</span>",
+      "右键网页或选中的文字",
+      "在地址栏输入 <span class=\"kbd\">qr</span>"
+    ],
+    "compareLabel": "Chrome 自带二维码",
+    "comparePath": "⋮ → 工具和操作 → 更多工具 → 自定义 Chrome → 工具栏 → 工具和操作 → 创建二维码",
+    "tooltip": "二维码生成器 · 2.0",
+    "popupLabel": "实时预览",
+    "popupNote": "保存后立即应用到所有二维码"
+  },
+  "chapters": {
+    "intro": {
+      "kicker": "二维码生成器 · 2.0",
+      "title": "认识 2.0 新版本",
+      "desc": "Chromium 风格二维码，点一下工具栏就能生成。"
+    },
+    "style": {
+      "kicker": "样式定制 · 免费",
+      "title": "让每个二维码都与众不同",
+      "desc": "模块形状、定位角样式、颜色，以及自定义中心 Logo。"
+    },
+    "export": {
+      "kicker": "2.0 新增 · Pro",
+      "title": "多大都清晰",
+      "desc": "原生 2× / 4× PNG 导出，还有可无限缩放的 SVG。"
+    },
+    "pro": {
+      "kicker": "Pro · 效率工具",
+      "title": "Pro 还能做更多",
+      "desc": "批量导出 ZIP、联系人名片与日历事件二维码，还有可搜索的历史记录。"
+    }
+  },
+  "captions": {
+    "hero": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "点一下工具栏，当前网页的二维码立刻生成。"
+    },
+    "live": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "输入任意网址或文字，二维码实时更新。"
+    },
+    "controls": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "选择模块形状、定位角样式和颜色……"
+    },
+    "logo": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "换上自己的中心 Logo，或者保留 Chrome 小恐龙。"
+    },
+    "save": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "点击保存，实时预览立刻生效。"
+    },
+    "exportPng": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "2.0 新增：PNG 支持 1×、2×、4×，原生渲染，不是简单放大。"
+    },
+    "exportSvg": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "还能导出干净、可无限缩放的 SVG 矢量图。"
+    },
+    "batch": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "批量生成：每行一个条目，一次打包成 ZIP。"
+    },
+    "history": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "历史记录可搜索，Pro 最多保留最近 500 条。"
+    },
+    "vcard": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "联系人二维码（vCard）：扫码即可保存姓名、电话、邮箱和公司。"
+    },
+    "event": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "日历事件二维码：扫一下就能把日程添加到日历。"
+    },
+    "decode": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "从任意图片解码二维码，也能直接扫描当前网页。"
+    },
+    "decodeBack": {
+      "tag": "免费",
+      "tone": "free",
+      "text": "把解码结果一键还原成自己的个性化二维码。"
+    }
+  },
+  "toasts": {
+    "pngSub": "{w} × {h} 像素 · 原生 4× 渲染",
+    "svgSub": "可缩放矢量 · {kb} KB",
+    "zipSub": "4 张二维码 PNG · {kb} KB"
+  },
+  "narration": {
+    "intro": {
+      "text": "二维码生成器 2.0 来了。",
+      "tts": "二维码生成器二点零来了。"
+    },
+    "hero": "点一下工具栏，当前网页秒变二维码。",
+    "live": "输入网址或文字，二维码实时更新。",
+    "styleIntro": "样式随心定制。",
+    "styleControls": "选择模块形状、定位角和颜色。",
+    "styleLogo": {
+      "text": "换上 Logo，保存后立刻生效。",
+      "tts": "换上标志，保存后立刻生效。"
+    },
+    "exportIntro": {
+      "text": "2.0 新增高清导出。",
+      "tts": "二点零新增高清导出。"
+    },
+    "exportPng": {
+      "text": "PNG 支持 1×、2×、4×，原生更清晰。",
+      "tts": "PNG 支持一倍、两倍、四倍，原生更清晰。"
+    },
+    "exportSvg": "还能导出 SVG 矢量图。",
+    "proIntro": "Pro 还有更多效率工具。",
+    "batch": "批量生成，每行一条，打包成 ZIP。",
+    "history": {
+      "text": "历史记录可搜索，Pro 最多保留 500 条。",
+      "tts": "历史记录可搜索，Pro 最多保留五百条。"
+    },
+    "vcard": "联系人二维码，扫码保存姓名、电话、邮箱。",
+    "event": "日历事件二维码，扫码添加日程。",
+    "decode": "上传图片，就能读出二维码。",
+    "decodeBack": "还能一键还原成自己的二维码。",
+    "outro1": "免费版够用，Pro 解锁高清导出和批量。",
+    "outro2": "应用商店免费安装，二维码本地生成。"
+  },
+  "outro": {
+    "brand": "Chrome 二维码生成器",
+    "eyebrow": "Chromium 风格二维码 · 2.0 版",
+    "h1": "二维码，回到地址栏。",
+    "p": "样式随心定制，任意尺寸导出，Pro 解锁更多效率工具。",
+    "ctaTitle": "Chrome 应用商店免费安装",
+    "ctaSub": "恢复地址栏二维码生成图标 · Pro 一次性买断 $9.99",
+    "freeTitle": "免费版",
+    "freeSub": "已包含",
+    "freeItems": [
+      "一键为任意网页或文本生成二维码",
+      "模块形状、定位角样式、颜色与自定义 Logo",
+      "从图片或当前网页解码二维码",
+      "工具栏、右键、<kbd>Alt+Shift+Q</kbd> 与 <kbd>qr</kbd> 地址栏命令"
+    ],
+    "proTitle": "Pro",
+    "proSub": "一次性买断 $9.99",
+    "proItems": [
+      "<strong>高清 PNG 2× / 4×</strong> — 原生渲染",
+      "可缩放 SVG 矢量导出",
+      "批量导出 — 每行一个，打包 ZIP",
+      "联系人（vCard）与日历事件二维码",
+      "500 条可搜索历史记录"
+    ],
+    "foot": "无需账号 · 无追踪 · 二维码全部在本地生成",
+    "url": "chromewebstore.google.com/detail/kacblhilkacgfnkjfodalohcnllcgmjd"
+  }
+}

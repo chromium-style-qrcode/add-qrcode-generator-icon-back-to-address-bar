@@ -1,0 +1,179 @@
+{
+  "lang": "en",
+  "extensionLocale": "en",
+  "playwrightLocale": "en-US",
+  "htmlLang": "en",
+  "meta": {
+    "title": "QR Code Generator 2.0 — Demo"
+  },
+  "voice": {
+    "name": "Samantha",
+    "rate": 196
+  },
+  "stage": {
+    "tabTitle": "QR Code Generator · 2.0",
+    "url": "add-qr-code-generator-icon-back-to-address-bar.dev",
+    "brand": "QR Code Generator for Chrome",
+    "eyebrow": "Chromium-style QR codes · v2.0",
+    "h1": "QR codes, back in your address bar.",
+    "lead": "Generate Chromium-style QR codes for any page or text — round modules, rounded finder patterns, and the Chrome dinosaur in the middle.",
+    "checklist": [
+      "One click on the toolbar icon",
+      "Press <span class=\"kbd\">Alt</span> + <span class=\"kbd\">Shift</span> + <span class=\"kbd\">Q</span>",
+      "Right-click a page or selected text",
+      "Type <span class=\"kbd\">qr</span> in the address bar"
+    ],
+    "compareLabel": "Chrome's built-in QR",
+    "comparePath": "⋮ → Tools and actions → More tools → Customize Chrome → Toolbar → Tools and actions → Create QR code",
+    "tooltip": "QR Code Generator · 2.0",
+    "popupLabel": "Live preview",
+    "popupNote": "Saves to every QR code instantly"
+  },
+  "chapters": {
+    "intro": {
+      "kicker": "QR Code Generator · 2.0",
+      "title": "Meet the 2.0 update",
+      "desc": "Chromium-style QR codes — one click from your toolbar."
+    },
+    "style": {
+      "kicker": "Style customization · Free",
+      "title": "Make every QR code yours",
+      "desc": "Module shape, locator style, colors, and your own center logo."
+    },
+    "export": {
+      "kicker": "New in 2.0 · QR Pro",
+      "title": "Crisp at any size",
+      "desc": "Native 2× and 4× PNG export, plus clean scalable SVG."
+    },
+    "pro": {
+      "kicker": "QR Pro · Toolkit",
+      "title": "More with Pro",
+      "desc": "Batch ZIP export, contact & event QR codes, and searchable history."
+    }
+  },
+  "captions": {
+    "hero": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "One click on the toolbar — QR code ready for the current page."
+    },
+    "live": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "Type any URL or text — the QR code updates live."
+    },
+    "controls": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "Pick a module shape, locator style, and colors..."
+    },
+    "logo": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "Add your own center logo — or keep the Chrome dinosaur."
+    },
+    "save": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "Hit Save — the live preview updates instantly."
+    },
+    "exportPng": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "New in 2.0: PNG at 1×, 2×, or 4× — rendered natively, not upscaled."
+    },
+    "exportSvg": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "Or export a clean, scalable SVG."
+    },
+    "batch": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "Batch: one item per line — export every QR code as a single ZIP."
+    },
+    "history": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "Searchable history — Pro keeps the last 500 codes."
+    },
+    "vcard": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "Contact QR (vCard): scan to save name, phone, email, and company."
+    },
+    "event": {
+      "tag": "Pro",
+      "tone": "pro",
+      "text": "Calendar event QR: one scan adds the event to the calendar."
+    },
+    "decode": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "Decode a QR code from any image — or straight from the current page."
+    },
+    "decodeBack": {
+      "tag": "Free",
+      "tone": "free",
+      "text": "Turn the decoded text straight back into your own styled QR code."
+    }
+  },
+  "toasts": {
+    "pngSub": "{w} × {h} px · rendered natively at 4×",
+    "svgSub": "Scalable vector · {kb} KB",
+    "zipSub": "4 QR PNGs · {kb} KB"
+  },
+  "narration": {
+    "intro": "QR Code Generator 2.0 is here.",
+    "hero": "One click on the toolbar, and the page's QR code is ready.",
+    "live": "Type any URL or text, and the QR code updates live.",
+    "styleIntro": "Make every QR code yours.",
+    "styleControls": "Pick a module shape, locator style, and colors.",
+    "styleLogo": "Add your own logo, hit save, and watch it update.",
+    "exportIntro": "New in 2.0: high-res export.",
+    "exportPng": {
+      "text": "PNG at 1×, 2×, and 4× — natively rendered, crisp.",
+      "tts": "PNG at one, two, and four times, natively rendered, crisp."
+    },
+    "exportSvg": "Or export a clean, scalable SVG.",
+    "proIntro": "Pro gives you more tools.",
+    "batch": "Batch export turns one item per line into one ZIP.",
+    "history": {
+      "text": "Searchable history keeps your last 500 codes on Pro.",
+      "tts": "Searchable history keeps your last five hundred codes on Pro."
+    },
+    "vcard": "A contact QR saves name, phone, and email.",
+    "event": "A calendar event QR adds the event in one scan.",
+    "decode": "Upload an image to decode a QR.",
+    "decodeBack": "Turn it straight back into your own QR code.",
+    "outro1": "Free covers the essentials. Pro adds high-res export and batch.",
+    "outro2": "Free on the Chrome Web Store. QR codes stay on your device."
+  },
+  "outro": {
+    "brand": "QR Code Generator for Chrome",
+    "eyebrow": "Chromium-style QR codes · v2.0",
+    "h1": "QR codes, back in your address bar.",
+    "p": "Style it your way. Export at any size. Do more with Pro.",
+    "ctaTitle": "Free on the Chrome Web Store",
+    "ctaSub": "Add QR Code Generator Icon Back To Address Bar · Pro $9.99 one-time",
+    "freeTitle": "Free",
+    "freeSub": "Included",
+    "freeItems": [
+      "1-click QR for any page or text",
+      "Module shape, locator style, colors & custom logo",
+      "Decode from an image or the current page",
+      "Toolbar, right-click, <kbd>Alt+Shift+Q</kbd> & <kbd>qr</kbd> omnibox"
+    ],
+    "proTitle": "Pro",
+    "proSub": "$9.99 one-time",
+    "proItems": [
+      "<strong>High-resolution PNG 2× / 4×</strong> — rendered natively",
+      "Scalable SVG vector export",
+      "Batch export — one QR per line, as a ZIP",
+      "Contact (vCard) & calendar-event QR codes",
+      "500-item searchable history"
+    ],
+    "foot": "No account · No tracking · QR codes generated locally on your device",
+    "url": "chromewebstore.google.com/detail/kacblhilkacgfnkjfodalohcnllcgmjd"
+  }
+}

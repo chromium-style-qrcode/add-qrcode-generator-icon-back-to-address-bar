@@ -1,0 +1,218 @@
+---
+name: extension-demo-video
+description: >
+  Produce or update a localized, narrated, subtitled product demo video of this
+  Chrome extension (QR Code Generator 2.0) by driving the real built MV3
+  extension with Playwright page.screencast inside a staged Chrome-like frame,
+  then adding macOS TTS voiceover, burned-in + SRT/VTT subtitles, and an
+  original synthesized music bed. Use when asked to record, re-record, localize
+  (zh-CN, en, ...), add narration/music/subtitles to, or refresh the Chrome Web
+  Store / V2EX / YouTube promo demo video.
+---
+
+# Extension Demo Video (QR Code Generator 2.0)
+
+One command records a complete localized promo video from the **real built
+extension** (`.output/chrome-mv3`): a 1280×800 staged Chrome browser wraps the
+actual popup and options pages; every feature is exercised with real clicks,
+downloads, decodes and storage assertions. macOS `say` records the voiceover,
+`ffmpeg` mixes it with an original synthesized music bed (ducked under speech),
+and Playwright's screencast API captures the burned-in subtitles frame by frame.
+
+## Deliverables
+
+Running `record-demo.mjs` with `--out-dir <dir>` writes:
+
+| File | Content |
+|------|---------|
+| `<name>.mp4` | H.264 yuv420p 1280×800 30 fps + AAC 44.1 kHz stereo, loudness-normalized (−16 LUFS), faststart — upload this |
+| `<name>.webm` | Original Playwright VP9 screencast (silent master) |
+| `<name>-poster.png` | 1280×800 RGB poster frame at the hero caption |
+| `<name>.srt` / `<name>.vtt` | Subtitle tracks matching the voiceover and burned-in subtitles |
+
+Default `<name>` is `qr-code-generator-2.0-demo-<lang>`. Save outputs in the
+session folder (or the user's requested folder), not in the repo.
+
+## Prerequisites
+
+- `pnpm build` in the repo (script copies `.output/chrome-mv3` to a temp dir;
+  the real build and source tree are never modified).
+- `pnpm exec playwright install chromium` (once; Playwright 1.66+ channel
+  `chromium` supports `page.screencast`).
+- macOS `say` (TTS) and voices: `Tingting` (zh-CN, built in), `Samantha`
+  (en-US). Check with `say -v '?'`.
+- `ffmpeg` / `ffprobe` (H.264, AAC, loudnorm, volumedetect) and `python3`
+  (standard library only; audio scripts use no third-party packages).
+- No network access and no external music/sound assets are needed.
+
+## Commands
+
+Run from the repo root:
+
+```bash
+pnpm build
+# Chinese UI + Chinese voiceover + Chinese subtitles + music:
+node .agents/skills/extension-demo-video/scripts/record-demo.mjs \
+  --lang zh-CN --out-dir /path/to/session-folder
+# English version:
+node .agents/skills/extension-demo-video/scripts/record-demo.mjs \
+  --lang en --out-dir /path/to/session-folder
+# Fast interaction + layout check (no recording, no TTS):
+node .agents/skills/extension-demo-video/scripts/record-demo.mjs --lang zh-CN --dry
+```
+
+Other flags: `--name <basename>`, `--voice <name>`, `--rate <wpm>`,
+`--no-audio` (silent video + subtitles), `--no-music` (voice only).
+
+Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
+(~15 s synthesizing music + ~60 s recording + ~10 s mixing).
+
+## Files
+
+```
+.agents/skills/extension-demo-video/
+  SKILL.md                     ← this playbook
+  assets/stage.html|css|js     ← 1280×800 mock Chrome frame + popup/options iframes,
+                                 cursor, focus ring, feature caption, subtitle bar,
+                                 chapters, toast, outro; fills text from locale JSON
+  locales/en.json, zh-CN.json  ← ALL on-screen copy, captions, chapters, subtitles,
+                                 narration (text + optional TTS pronunciation override)
+                                 and voice settings
+  scripts/record-demo.mjs      ← orchestrator: TTS → Playwright storyboard/assertions →
+                                 SRT/VTT → music → mix → mux → ffprobe/volume verification
+  scripts/make-music.py        ← original copyright-free ambient bed (pure Python synth)
+  scripts/mix-audio.py         ← places TTS clips on the timeline, ducks music, mixes
+  references/localization.md   ← language tiers, extension/CWS/YouTube publishing matrix
+```
+
+## How it works
+
+1. **Locale forcing.** The temp extension copy keeps only
+   `_locales/<extensionLocale>` and patches `manifest.default_locale` to it, so
+   `chrome.i18n` renders that UI language regardless of the host OS language.
+   (Playwright's `locale` option and `--lang` do **not** change `chrome.i18n`
+   on macOS — verified.)
+2. **Voice first.** Each narration cue is synthesized with `say` and converted
+   to 44.1 kHz mono WAV; its duration is known before recording. Optional
+   `{"text": "...", "tts": "..."}` objects keep readable subtitles while giving
+   TTS a natural spoken form (`1×` → "one times"/"一倍", `2.0` → "二点零").
+3. **Narration-driven pacing.** `narrate(id, action)` shows the subtitle bar,
+   checks it fits, runs the visual actions, then holds until the voice clip
+   plus gap has elapsed. Chapter cards stay visible for the chapter narration.
+   Visuals run *inside* the voice window, so the video is not narration + dead
+   time. Toasts are shown **after** the cue ends so they never collide with
+   subtitles.
+4. **Subtitles.** Subtitles are rendered in `#subtitle` during recording
+   (burned in) and exported as SRT/VTT from the exact recorded times. Cues are
+   capped at two lines by an assertion.
+5. **Music + mix.** `make-music.py` synthesizes a C-major pad + pluck arpeggio
+   + sub bass. `mix-audio.py` places each TTS WAV at its cue start, builds a
+   20 ms RMS envelope and ducks the music ~58% under speech, then fades out.
+   `ffmpeg loudnorm=I=-16:TP=-1.5:LRA=11` normalizes the final AAC track.
+6. **Verification.** `record-demo.mjs` asserts: real downloads (4× PNG is
+   exactly 4× canvas, SVG embeds the logo, ZIP has 4 PNGs), decoded URL equals
+   the encoded one, history contains only final generated values (no partial
+   input), all layout boxes fit 1280×800, captions never overlap the compare
+   card/subtitles, subtitles never overlap caption/toast/chapter/outro content,
+   cue windows never overlap, final MP4 is h264 1280×800 30 fps + aac 44.1 kHz
+   stereo with matching duration and non-silent volume.
+
+## Storyboard
+
+| Cue | Visual | Real assertion |
+|-----|--------|----------------|
+| `intro` | Chapter 1 card | chapter overlay fits |
+| `hero` | Cursor → toolbar icon → tooltip → click → popup opens, hero caption | popup shows 450×450 QR for landing URL; history has 1 entry |
+| `live` | Clear input, type `https://example.com/hello-world`, QR regenerates | history gains exactly 1 clean entry (no prefixes) |
+| `styleIntro` | Chapter 2 card | — |
+| `styleControls` | Options scene: module `squares`, locator `square`, foreground `#1a73e8` | — |
+| `styleLogo` | Upload custom logo, Save | `chrome.storage.sync` has saved style; live preview canvas turns blue |
+| `exportIntro` | Chapter 3 card | — |
+| `exportPng` | Caret → download menu → PNG 4× | download `...@4x.png`, 1800×1800 = canvas × 4; toast after cue |
+| `exportSvg` | SVG button | `qrcode.svg` starts `<svg`, contains `<image>` logo; toast |
+| `proIntro` | Chapter 4 card | — |
+| `batch` | Batch tab → 4 lines → ZIP | `qrcodes.zip` with `qrcode_001..004.png`; toast |
+| `history` | History tab, search `example` | exactly 4 matching entries |
+| `vcard` | Contact form: Alex Chen, +1 555 0100, alex@example.com, Acme Studio | history top entry is the final vCard only |
+| `event` | Calendar event: Product Launch, 20261218T100000–110000, Online | history top entry is the final VEVENT only |
+| `decode` | Decode tab → choose image → upload generated PNG | decoded text equals `https://example.com/decode-me` |
+| `decodeBack` | Generate QR | history top equals decoded URL, canvas restored |
+| `outro1`, `outro2` | Dark outro: Free/Pro cards + CTA + store URL | columns/footer fit and do not overlap; subtitles clear footer |
+
+## Editing the demo
+
+- **Copy / translation / voice**: edit `locales/<lang>.json` only. Every
+  visible string in the stage, captions, chapters, outro, toasts and narration
+  lives there. Add a new locale by copying `en.json`, changing `lang`,
+  `extensionLocale` (must match a `_locales/<dir>` in the build, e.g. `zh_TW`,
+  `ja`, `fr`, `hi`, `pt_BR`), `playwrightLocale`, `htmlLang`, voice, and the
+  copy.
+- **Pacing**: `narrate(..., { gap })` (post-speech hold, default 260 ms),
+  chapter hold formula in `chapterWithNarration`, final outro hold (1600 ms).
+  Keep total ≤ ~60 s where possible by trimming narration text, not by cutting
+  assertions.
+- **New feature**: add a caption/narration key to every locale JSON, add one
+  `await narrate('cueId', async () => { ...real interactions + assertions...
+  })` block in storyboard order, and add the cue id to `NARRATION_IDS`.
+- **New chapter card**: add `chapters.<key>` + narration cue and call
+  `chapterWithNarration('<key>', '<cueId>')`.
+- **Stage layout**: `assets/stage.css`; the caption pill sits at `bottom: 18px`,
+  subtitles at `bottom: 66px`, toast at `bottom: 86px` (right) and is only
+  shown while no subtitle is visible. CJK font stacks/adjustments use
+  `body.lang-zh` / `body.lang-ja`.
+
+## Hard-won pitfalls (do not regress)
+
+- **Locale-independent selectors.** Extension UI language varies by host. Use
+  structure: tab buttons `div.flex.gap-1.border-b > button` (0 Link/Text,
+  1 Batch, 2 Decode, 3 History), form inputs `div.flex.flex-col.gap-2 > input`
+  (vCard: first, last, phone, email, organization; event: title, start, end,
+  location), scan view first button = choose image, last = generate QR, batch
+  button = `textarea + div button`, history search = `input.chromium-input`.
+  Download menu items are `menuitemradio` (3rd is `PNG 4×`); Pro SVG button has
+  exact accessible name `SVG`.
+- **Options Save vs Deactivate.** On Pro the license row is
+  `div.mt-3.flex.items-center.gap-3 > button` and also matches
+  `div.flex.gap-3 > button`; `.last()` clicks **Deactivate** and breaks saving.
+  Always use `div.flex.gap-3:not(.mt-3) > button` and assert count = 2.
+- **Clean history after popup iframe loads.** The popup auto-fills the active
+  tab (the stage page), generating and recording a stage URL. Let that settle,
+  `chrome.storage.local.remove('history')`, then clear the input, wait for the
+  240×240 empty canvas and fill `HERO_URL`. Expect exactly `[HERO_URL]`.
+- **History pollution regression.** The app records history only when the
+  generated QR's text equals current input. The script asserts 7 entries after
+  typing (6 seeded + final), 4 `example` matches, and final-only vCard/event
+  entries. Keep those assertions.
+- **Canvas "old QR" races.** After clearing the input, wait until canvas is
+  240×240 before typing; after filling forms, wait >300 ms for the debounce
+  plus `!document.querySelector('.animate-spin')`, then assert history.
+- **Frame access.** `frameLocator` lacks `waitForFunction`; get real frames
+  with `stage.frames().find(f => f.url().includes('popup.html' |
+  'configuration.html'))` for `waitForFunction`/`evaluate`, and use
+  `frameLocator` for locators. `locator.boundingBox()` inside iframes already
+  returns top-level coordinates for the custom cursor overlay.
+- **Dry mode.** `--dry` scales action waits by 0.02 but CSS transitions stay
+  real-time, so caption/subtitle helpers add a real settle wait in dry mode.
+  Dry mode checks selectors, storage, downloads, decode and layout boxes; it is
+  not a substitute for inspecting final MP4 frames.
+- **Music must not be fetched.** `make-music.py` is an original procedural
+  composition (no samples, no third-party assets), safe for YouTube/CWS.
+- **ffmpeg build may lack libass/drawtext.** Burn subtitles in the HTML stage
+  (as done here) and export SRT/VTT; do not rely on `subtitles=`/`drawtext`.
+- **Voice durations.** TTS duration drives pacing; after editing narration,
+  rerun a non-dry recording (or probe with `say`) and confirm total runtime.
+
+## Verification checklist before handing off
+
+1. `pnpm test` stays green (unit + e2e, including `tests/e2e/history.spec.ts`).
+2. `--dry` passes for every locale you touched.
+3. Non-dry run prints `verified: h264 1280x800 30fps, ... aac 44.1k stereo` and
+   audio loudness within range; check `ffprobe` shows one video + one audio
+   stream and the SRT cue count equals narration cues.
+4. Spot-check rendered frames with `ffmpeg -ss <t> -i <mp4> -frames:v 1 ...` at
+   each chapter, a subtitle line, a toast and the outro; confirm Chinese text
+   is not clipped and subtitles are readable.
+5. Deliver MP4 + poster + SRT/VTT + reproducible command. If the user asks to
+   upload to YouTube or update the Chrome Web Store listing, confirm first:
+   CWS accepts only a **YouTube URL** for the promo video and the field is
+   per-language. See `references/localization.md`.

@@ -1,0 +1,78 @@
+# Localization & publishing matrix
+
+The extension ships 7 UI locales: `en`, `zh_CN`, `zh_TW`, `ja`, `fr`, `hi`,
+`pt_BR` (see `locales/*.yml`; `_locales/<dir>` in the build). The Chrome Web
+Store listing's primary language is English, and the promo-video field accepts
+only a YouTube URL, configured per listing language.
+
+## Do all 7 languages need a localized video?
+
+No. The video has three independently localizable layers:
+
+1. **UI language** (what the real popup/options render — requires re-recording;
+   automated by this skill: one command per locale once copy exists).
+2. **Voiceover** (TTS per locale; macOS `say` voices available: `Tingting`
+   zh_CN, `Meijia`/`Sinji` zh_TW-ish, `Kyoko` ja, `Thomas`/`Amélie` fr,
+ `Lekha` hi, `Luciana` pt_BR — verify with `say -v '?'`).
+3. **Subtitles** (burned-in + SRT/VTT; cheapest layer — text only).
+
+Recommended tiers for this project:
+
+| Locale | UI | Voiceover | Subtitles | Why |
+|--------|----|-----------|-----------|-----|
+| `en` (default/global) | ✅ full re-record | ✅ `Samantha` | ✅ burned-in + SRT/VTT | Default listing language, CWS global audience |
+| `zh-CN` (simplified) | ✅ full re-record | ✅ `Tingting` | ✅ burned-in + SRT/VTT | Home market, V2EX/Chinese promo channels |
+| `zh-TW`, `ja` | Optional (same command once copy JSON is translated) | Optional | ✅ SRT/VTT on English master now; full video if store analytics show meaningful installs | UI is localized; Taiwanese/Japanese users often accept English video, captions lower the barrier |
+| `fr`, `hi`, `pt_BR` | Reuse English master | Reuse English voiceover | Localized title/description + SRT/VTT | Smaller install share; full re-record only when data justifies the translation/QA cost |
+
+Rules of thumb:
+
+- **Voiceover + subtitles must match the UI language shown in the video.**
+  A Chinese voice over an English popup feels disjointed; a localized UI with
+  English narration is worse than a consistent English video with Chinese
+  subtitles. So either localize all three layers (UI + voice + subtitles) or
+  none of the UI (English master + localized subtitles/metadata).
+- **Don't maintain 7 separately recorded videos by hand.** Keep one storyboard
+  (`record-demo.mjs`) + one JSON per locale. Adding a full locale is: copy
+  `locales/en.json` → translate strings → set `extensionLocale` (must exist in
+  `_locales`) → choose voice → `--dry` → record.
+- **YouTube is the hub.** Upload the English master and the zh-CN video as
+  separate unlisted/public videos, each with localized title, description and
+  SRT/VTT captions. A single English video can carry multiple subtitle tracks,
+  but YouTube does not let you swap the spoken language.
+- **Chrome Web Store**. The promo video field only accepts YouTube URLs and is
+  per-language listing. Set the zh-CN listing's video to the Chinese video and
+  keep the English/global listing on the English master. Screenshots are also
+  per-language; the English 1280×800 set is already uploaded as global
+  screenshots.
+
+## Adding a locale JSON
+
+1. `cp locales/en.json locales/<BCP47>.json` (e.g. `ja.json`, `zh-TW.json`).
+2. Set:
+   - `lang`: BCP 47 tag (`ja`, `zh-TW`).
+   - `extensionLocale`: folder name in the build's `_locales`
+     (`ja`, `zh_TW`, `fr`, `hi`, `pt_BR`, `zh_CN`, `en`).
+   - `playwrightLocale`: e.g. `ja-JP` (only affects `Intl`/formatters).
+   - `htmlLang`: e.g. `ja`.
+   - `voice`: `{ "name": "<say voice>", "rate": <wpm> }`.
+3. Translate `stage`, `chapters`, `captions`, `toasts`, `outro`, `narration`.
+   - Keep HTML snippets (`<span class="kbd">`, `<strong>`, `<kbd>`) in stage,
+     checklist, outro items.
+   - Keep `{w}`, `{h}`, `{kb}` placeholders in `toasts`.
+   - Keep UI selectors/assertions locale-independent (no text lookups).
+   - `narration` entries may be a string (subtitle = TTS) or
+     `{ "text": "<subtitle>", "tts": "<spoken form>" }` for symbols/numbers.
+4. Run `--dry`. Fix layout overflows (subtitle >2 lines, caption truncated,
+   outro overflow) by shortening text; adjust `body.lang-*` CSS only if needed.
+5. Record, inspect frames, verify duration is still ~60 s.
+
+## Publishing steps (after user confirmation)
+
+1. Upload `<name>.mp4` to YouTube; set title/description in the video language;
+   upload the matching `<name>.srt`/`.vtt` as subtitles; pick `<name>-poster.png`.
+2. Chrome Web Store dashboard → Store listing → per-language listing → Promo
+   video: paste the YouTube URL (replace the old global video only after
+   confirming with the user).
+3. Keep the local MP4/SRT/poster alongside the session deliverables; the
+   reproducible command is in `SKILL.md`.

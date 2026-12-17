@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1280, initial-scale=1" />
+    <title>QR Code Generator — Demo</title>
+    <link rel="stylesheet" href="demo-stage.css" />
+  </head>
+  <body class="scene-browser">
+    <div id="stage">
+      <!-- Browser mock with landing page -->
+      <div id="browser">
+        <div id="tabstrip">
+          <div class="traffic">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="tab">
+            <img src="icon/16.png" alt="" class="tab-icon" />
+            <span class="tab-title" id="tab-title"></span>
+            <span class="tab-close">×</span>
+          </div>
+          <div class="tab-new">+</div>
+          <div class="tabstrip-spacer"></div>
+        </div>
+
+        <div id="toolbar">
+          <div class="nav-icons">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="M12 19l-7-7 7-7" /></svg>
+            </span>
+            <span class="nav-icon faded">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5l7 7-7 7" /></svg>
+            </span>
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
+            </span>
+          </div>
+          <div id="omnibox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            <span class="omni-url" id="omni-url"></span>
+            <svg class="omni-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 17l-5.5 3 1.2-6.2L3.1 9.5l6.2-.8z" /></svg>
+          </div>
+          <button id="ext-btn" type="button" aria-label="QR Code Generator">
+            <img src="icon/32.png" alt="" width="20" height="20" />
+          </button>
+          <div class="avatar">L</div>
+          <div class="menu-dots">⋮</div>
+        </div>
+
+        <div id="webpage">
+          <div class="page-brand">
+            <img src="icon/128.png" alt="" />
+            <span id="page-brand"></span>
+          </div>
+          <div class="page-hero">
+            <div class="eyebrow" id="page-eyebrow"></div>
+            <h1 id="page-h1"></h1>
+            <p class="lead" id="page-lead"></p>
+            <ul class="checklist" id="page-checklist"></ul>
+          </div>
+          <div class="page-compare">
+            <span class="cmp-label" id="cmp-label"></span>
+            <span class="cmp-path" id="cmp-path"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options scene backdrop -->
+      <div id="options-bg"></div>
+
+      <!-- Options page -->
+      <iframe id="options-frame" src="configuration.html" title="Extension settings"></iframe>
+
+      <!-- Popup bubble (used both in browser scene and as live preview) -->
+      <div id="popup-holder">
+        <div id="popup-label"></div>
+        <iframe id="popup-frame" src="popup.html" title="Extension popup"></iframe>
+        <div id="popup-note"></div>
+      </div>
+
+      <div id="ext-tooltip"></div>
+
+      <div id="focus-ring"></div>
+      <div id="cursor">
+        <svg class="cursor-arrow" width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M5.5 2.8 L5.5 21.4 L10.6 16.6 L13.9 23.6 L17.2 22.0 L14.0 15.2 L20.6 14.8 Z" fill="#ffffff" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span class="cursor-ripple"></span>
+      </div>
+
+      <div id="toast">
+        <div class="toast-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7" /></svg>
+        </div>
+        <div class="toast-text">
+          <div id="toast-title"></div>
+          <div id="toast-sub"></div>
+        </div>
+        <div id="toast-thumb"></div>
+      </div>
+
+      <div id="caption">
+        <span id="caption-tag"></span>
+        <span id="caption-text"></span>
+      </div>
+
+      <div id="subtitle">
+        <span id="subtitle-text"></span>
+      </div>
+
+      <div id="chapter">
+        <div class="chapter-inner">
+          <div id="chapter-kicker"></div>
+          <div id="chapter-title"></div>
+          <div id="chapter-desc"></div>
+        </div>
+      </div>
+
+      <div id="outro">
+        <div class="outro-orb orb-a"></div>
+        <div class="outro-orb orb-b"></div>
+        <div class="outro-left">
+          <div class="outro-brand">
+            <img src="icon/128.png" alt="" />
+            <span id="outro-brand"></span>
+          </div>
+          <div class="eyebrow dark" id="outro-eyebrow"></div>
+          <h1 id="outro-h1"></h1>
+          <p id="outro-p"></p>
+          <div class="outro-cta">
+            <img src="icon/32.png" alt="" />
+            <div>
+              <strong id="outro-cta-title"></strong>
+              <span id="outro-cta-sub"></span>
+            </div>
+          </div>
+        </div>
+        <div class="outro-right">
+          <div class="outro-card free">
+            <div class="card-head">
+              <span class="pill free" id="outro-free-title"></span>
+              <span class="card-sub" id="outro-free-sub"></span>
+            </div>
+            <ul id="outro-free-list"></ul>
+          </div>
+          <div class="outro-card pro">
+            <div class="card-head">
+              <span class="pill pro" id="outro-pro-title"></span>
+              <span class="card-sub" id="outro-pro-sub"></span>
+            </div>
+            <ul id="outro-pro-list"></ul>
+          </div>
+        </div>
+        <div class="outro-foot">
+          <span id="outro-foot-note"></span>
+          <span class="outro-url" id="outro-url"></span>
+        </div>
+      </div>
+    </div>
+    <script src="demo-stage.js"></script>
+  </body>
+</html>
