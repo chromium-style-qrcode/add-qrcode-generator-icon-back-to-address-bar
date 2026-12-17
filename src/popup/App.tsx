@@ -142,20 +142,42 @@ function App() {
   // canvas blank.
   useEffect(() => {
     if (mode !== 'text' || !qrState.wasmReady) return
+    // Switching tabs and coming back must not regenerate an unchanged QR:
+    // it would be saved to history again.
+    if (qrState.qrData && qrState.generatedText === textToEncode) return
     const timer = setTimeout(() => {
       qrActions.generateQRCode(textToEncode)
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [textToEncode, mode, qrState.wasmReady, qrActions.generateQRCode])
+  }, [
+    textToEncode,
+    mode,
+    qrState.wasmReady,
+    qrState.qrData,
+    qrState.generatedText,
+    qrActions.generateQRCode
+  ])
 
-  // Save successfully generated QR codes to history (deduped, capped).
+  // Record a history entry only once the QR for the *current* text has finished
+  // generating, so debounced/partial input never lands in history.
+  const lastSavedQrRef = useRef<Uint8Array | null>(null)
   useEffect(() => {
     if (mode !== 'text') return
-    if (qrState.qrData && qrState.qrSize > 0 && textToEncode.trim()) {
-      void addHistoryItem(textToEncode, plan)
-    }
-  }, [qrState.qrData, qrState.qrSize, textToEncode, mode, plan])
+    const { qrData, qrSize, generatedText } = qrState
+    if (!qrData || qrSize <= 0 || !generatedText) return
+    if (generatedText !== textToEncode || !generatedText.trim()) return
+    if (lastSavedQrRef.current === qrData) return
+    lastSavedQrRef.current = qrData
+    void addHistoryItem(generatedText, plan)
+  }, [
+    qrState.qrData,
+    qrState.qrSize,
+    qrState.generatedText,
+    textToEncode,
+    mode,
+    plan
+  ])
 
   const upgrade = () => {
     window.open(PRICING_URL, '_blank', 'noopener')

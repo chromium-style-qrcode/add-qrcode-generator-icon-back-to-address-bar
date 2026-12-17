@@ -116,6 +116,8 @@ interface QRCodeState {
   qrData: Uint8Array | null
   qrSize: number
   originalSize: number
+  /** The exact text the current `qrData` was generated from. */
+  generatedText: string | null
   /** True once the WASM generator is initialized and ready to generate. */
   wasmReady: boolean
   /** Bumped whenever style config is (re)loaded so the canvas re-renders. */
@@ -135,6 +137,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
     qrData: null,
     errorType: null,
     originalSize: 0,
+    generatedText: null,
     isLoading: false,
     wasmReady: false,
     styleVersion: 0
@@ -207,6 +210,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         qrSize: 0,
         error: null,
         qrData: null,
+        generatedText: null,
         errorType: null,
         originalSize: 0,
         isLoading: false
@@ -219,6 +223,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         ...prev,
         qrSize: 0,
         qrData: null,
+        generatedText: null,
         originalSize: 0,
         errorType: ErrorType.InputTooLong,
         error: i18n.t('error_input_too_long', [MAX_INPUT_LENGTH])
@@ -272,7 +277,8 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         isLoading: false,
         qrData: result.data,
         qrSize: result.size,
-        originalSize: result.original_size
+        originalSize: result.original_size,
+        generatedText: inputText
       }))
     } catch (error) {
       let [
@@ -289,6 +295,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         errorType,
         qrSize: 0,
         qrData: null,
+        generatedText: null,
         originalSize: 0,
         isLoading: false,
         error: errorMessage
