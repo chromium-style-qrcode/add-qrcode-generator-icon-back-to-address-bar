@@ -71,7 +71,11 @@ Rules of thumb:
      (en → `promo/screenshots/01-hero.png`, zh-CN →
      `promo/screenshots/zh-cn/01-hero.png`). When the store hero copy changes,
      update the locale JSON and `assets/stage.css` together so the video's
-     0:00 frame stays consistent with the listing artwork.
+     0:00 frame stays consistent with the listing artwork. `--dry` enforces
+     this via `scripts/hero-match.mjs`, which renders slide 1 from the compose
+     script and fails on any copy, line-break, tick-icon, keycap or computed
+     typography drift (the zh-CN lead's approved two-line wrap is allowlisted
+     there).
    - Keep `{w}`, `{h}`, `{kb}` placeholders in `toasts`.
    - Keep UI selectors/assertions locale-independent (no text lookups).
    - `narration` entries may be a string (subtitle = TTS) or

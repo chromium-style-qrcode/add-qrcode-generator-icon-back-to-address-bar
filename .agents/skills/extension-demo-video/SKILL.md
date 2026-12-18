@@ -92,6 +92,9 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
                                  and voice settings
   scripts/record-demo.mjs      ← orchestrator: TTS → Playwright storyboard/assertions →
                                  SRT/VTT → music → mix → mux → ffprobe/volume verification
+  scripts/hero-match.mjs       ← hard guard: renders slide 1 of scripts/compose-store-screenshots.mjs
+                                 and fails the run if the stage's 0:00 hero copy, line
+                                 breaks, tick icons, keycaps or key typography drift
   scripts/make-music.py        ← original copyright-free ambient bed (pure Python synth)
   scripts/mix-audio.py         ← places TTS clips on the timeline, ducks music, mixes
   references/localization.md   ← language tiers, extension/CWS/YouTube publishing matrix
@@ -143,7 +146,13 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
    safe area, no duplicate caption overlay exists, subtitles have no background
    box and no trailing period,
    cue windows never overlap, final MP4 is h264 1280×800 30 fps + aac 44.1 kHz
-   stereo with matching duration and non-silent volume.
+   stereo with matching duration and non-silent volume. Before recording it
+   also renders the Chrome Web Store hero screenshot's slide 1 from
+   `scripts/compose-store-screenshots.mjs` (`heroReferenceHtml`) and asserts the
+   stage's landing hero has identical brand/eyebrow/headline/lead/checklist
+   copy, headline line breaks, 4 blue tick icons, keycap styling and key
+   computed typography (`scripts/hero-match.mjs`). Fix the locale JSON and
+   `assets/stage.css` rather than relaxing the guard.
 
 ## Storyboard
 
@@ -258,7 +267,7 @@ Always dry-run a new/changed locale first. A full run takes ~1.5–2 minutes
 ## Verification checklist before handing off
 
 1. `pnpm test` stays green (unit + e2e, including `tests/e2e/history.spec.ts`).
-2. `--dry` passes for every locale you touched (it asserts subtitle transparency, no trailing period, tag containment and safe-area fit).
+2. `--dry` passes for every locale you touched (it asserts subtitle transparency, no trailing period, tag containment, safe-area fit and that the landing hero matches the store hero screenshot; look for `hero match: <lang> matches store screenshot slide 1`).
 3. Non-dry run prints `verified: h264 1280x800 30fps, ... aac 44.1k stereo` and
    audio loudness within range; check `ffprobe` shows one video + one audio
    stream and the SRT cue count equals narration cues.

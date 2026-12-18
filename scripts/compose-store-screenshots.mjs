@@ -168,43 +168,15 @@ const COPY = {
   }
 }
 
-const argv = process.argv.slice(2)
-const argValue = (name) => {
-  const index = argv.findIndex(
-    (arg) => arg === `--${name}` || arg.startsWith(`--${name}=`)
-  )
-  if (index === -1) return undefined
-  const arg = argv[index]
-  return arg.includes('=') ? arg.slice(name.length + 3) : argv[index + 1]
-}
-const positional = argv.find(
-  (arg, index) => !arg.startsWith('--') && !argv[index - 1]?.startsWith('--')
-)
-const LOCALE = argValue('locale') || 'en'
-const COPY_STRINGS = COPY[LOCALE]
-if (!COPY_STRINGS) {
-  console.error(
-    `Unknown locale "${LOCALE}". Expected: ${Object.keys(COPY).join(', ')}`
-  )
-  process.exit(1)
-}
-const CAPTURES =
-  argValue('captures') ||
-  positional ||
-  path.join(
-    os.tmpdir(),
-    LOCALE === 'en' ? 'qr-store-captures' : `qr-store-captures-${LOCALE}`
-  )
-const OUT_DIR = argValue('out')
-  ? path.resolve(ROOT, argValue('out'))
-  : path.join(ROOT, COPY_STRINGS.outDir)
-
-fs.mkdirSync(OUT_DIR, { recursive: true })
-
 const dataUrl = (file) =>
   `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`
-const cap = (name) => dataUrl(path.join(CAPTURES, name))
 const ICON = dataUrl(path.join(ROOT, 'public/icon/128.png'))
+
+// Runtime state for the CLI renderer. `heroReferenceHtml()` below is pure and
+// does not depend on either value.
+let COPY_STRINGS = null
+let CAPTURES = ''
+const cap = (name) => dataUrl(path.join(CAPTURES, name))
 
 const TICK = `<span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"/></svg></span>`
 
@@ -251,19 +223,25 @@ const CSS = `
 const checkRow = (html) =>
   `<div class="check">${TICK}<span>${html}</span></div>`
 
-const slide1 = (s) => `
-<div class="slide light">
-  <div class="orb" style="width:520px;height:520px;right:-180px;top:-230px;background:radial-gradient(circle, rgba(26,115,232,.22), transparent 65%);"></div>
-  <div class="orb" style="width:380px;height:380px;right:280px;bottom:-210px;background:radial-gradient(circle, rgba(52,168,83,.16), transparent 65%);"></div>
+// The left-hand hero column (brand, eyebrow, headline, lead, checklist) is the
+// single source of truth for both the store hero screenshot and the demo
+// video's 0:00 landing frame (see heroReferenceHtml and record-demo.mjs).
+const heroColumn = (s, brand) => `
   <div style="position:absolute; left:72px; top:68px; width:560px;">
-    <div class="brand"><img src="${ICON}" alt=""><span>${COPY_STRINGS.brand}</span></div>
+    <div class="brand"><img src="${ICON}" alt=""><span>${brand}</span></div>
     <div class="eyebrow" style="margin-top:42px;">${s.eyebrow}</div>
     <h1 style="margin-top:22px;">${s.title}</h1>
     <p class="lead" style="margin-top:22px; max-width:545px;">${s.lead}</p>
     <div class="checklist" style="margin-top:34px;">
       ${s.checks.map(checkRow).join('\n      ')}
     </div>
-  </div>
+  </div>`
+
+const slide1 = (s) => `
+<div class="slide light">
+  <div class="orb" style="width:520px;height:520px;right:-180px;top:-230px;background:radial-gradient(circle, rgba(26,115,232,.22), transparent 65%);"></div>
+  <div class="orb" style="width:380px;height:380px;right:280px;bottom:-210px;background:radial-gradient(circle, rgba(52,168,83,.16), transparent 65%);"></div>
+  ${heroColumn(s, COPY_STRINGS.brand)}
 
   <div style="position:absolute; left:668px; top:72px; width:548px; height:660px; border-radius:22px; background:#fff; border:1px solid rgba(255,255,255,.9); box-shadow: 0 44px 90px rgba(17,57,128,.24), 0 4px 14px rgba(17,57,128,.12); overflow:hidden;">
     <div style="height:56px; background:#f1f3f4; display:flex; align-items:center; padding:0 18px; gap:8px; border-bottom:1px solid #e3e7ec;">
@@ -421,48 +399,101 @@ const slides = [
   ['05-decode-shortcuts.png', slide5]
 ]
 
-const browser = await chromium.launch({ headless: true })
-const page = await browser.newPage({
-  viewport: { width: 1280, height: 800 },
-  deviceScaleFactor: 1
-})
-
-const localeClassName = LOCALE === 'en' ? '' : ' zh'
-
-for (const [filename, render] of slides) {
-  const s = COPY_STRINGS[`s${Number(filename.slice(0, 2))}`]
-  const html = `<!DOCTYPE html><html lang="${LOCALE}"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="${localeClassName}">${render(s)}</div></body></html>`
-  await page.setContent(html, { waitUntil: 'load' })
-  await page.evaluate(() =>
-    Promise.all(Array.from(document.images).map((img) => img.decode()))
-  )
-  // Verify that no element overflows the 1280x800 canvas.
-  const overflow = await page.evaluate(() => {
-    const bad = []
-    for (const el of document.querySelectorAll('.slide *')) {
-      const r = el.getBoundingClientRect()
-      if (r.width === 0 || r.height === 0) continue
-      if (el.classList.contains('orb')) continue
-      if (r.left < -1 || r.top < -1 || r.right > 1281 || r.bottom > 801) {
-        bad.push({
-          tag: el.tagName,
-          cls: el.className && el.className.toString().slice(0, 40),
-          box: [
-            Math.round(r.left),
-            Math.round(r.top),
-            Math.round(r.right),
-            Math.round(r.bottom)
-          ]
-        })
-      }
-    }
-    return bad.slice(0, 10)
-  })
-  if (overflow.length)
-    console.log(filename, 'overflow:', JSON.stringify(overflow))
-  const output = path.join(OUT_DIR, filename)
-  await page.screenshot({ path: output, type: 'png' })
-  console.log('composed', path.relative(ROOT, output))
+// Renders slide 1's hero column exactly as the store screenshot does. Used by
+// the demo-video recorder to assert its landing frame matches the listing.
+export function heroReferenceHtml(locale) {
+  const strings = COPY[locale]
+  if (!strings) {
+    throw new Error(
+      `Unknown locale "${locale}". Expected: ${Object.keys(COPY).join(', ')}`
+    )
+  }
+  const localeClassName = locale === 'en' ? '' : ' zh'
+  return `<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="${localeClassName}"><div class="slide light">${heroColumn(strings.s1, strings.brand)}</div></div></body></html>`
 }
 
-await browser.close()
+async function main() {
+  const argv = process.argv.slice(2)
+  const argValue = (name) => {
+    const index = argv.findIndex(
+      (arg) => arg === `--${name}` || arg.startsWith(`--${name}=`)
+    )
+    if (index === -1) return undefined
+    const arg = argv[index]
+    return arg.includes('=') ? arg.slice(name.length + 3) : argv[index + 1]
+  }
+  const positional = argv.find(
+    (arg, index) => !arg.startsWith('--') && !argv[index - 1]?.startsWith('--')
+  )
+  const LOCALE = argValue('locale') || 'en'
+  COPY_STRINGS = COPY[LOCALE]
+  if (!COPY_STRINGS) {
+    console.error(
+      `Unknown locale "${LOCALE}". Expected: ${Object.keys(COPY).join(', ')}`
+    )
+    process.exit(1)
+  }
+  CAPTURES =
+    argValue('captures') ||
+    positional ||
+    path.join(
+      os.tmpdir(),
+      LOCALE === 'en' ? 'qr-store-captures' : `qr-store-captures-${LOCALE}`
+    )
+  const OUT_DIR = argValue('out')
+    ? path.resolve(ROOT, argValue('out'))
+    : path.join(ROOT, COPY_STRINGS.outDir)
+
+  fs.mkdirSync(OUT_DIR, { recursive: true })
+
+  const browser = await chromium.launch({ headless: true })
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 1
+  })
+
+  const localeClassName = LOCALE === 'en' ? '' : ' zh'
+
+  for (const [filename, render] of slides) {
+    const s = COPY_STRINGS[`s${Number(filename.slice(0, 2))}`]
+    const html = `<!DOCTYPE html><html lang="${LOCALE}"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="${localeClassName}">${render(s)}</div></body></html>`
+    await page.setContent(html, { waitUntil: 'load' })
+    await page.evaluate(() =>
+      Promise.all(Array.from(document.images).map((img) => img.decode()))
+    )
+    // Verify that no element overflows the 1280x800 canvas.
+    const overflow = await page.evaluate(() => {
+      const bad = []
+      for (const el of document.querySelectorAll('.slide *')) {
+        const r = el.getBoundingClientRect()
+        if (r.width === 0 || r.height === 0) continue
+        if (el.classList.contains('orb')) continue
+        if (r.left < -1 || r.top < -1 || r.right > 1281 || r.bottom > 801) {
+          bad.push({
+            tag: el.tagName,
+            cls: el.className && el.className.toString().slice(0, 40),
+            box: [
+              Math.round(r.left),
+              Math.round(r.top),
+              Math.round(r.right),
+              Math.round(r.bottom)
+            ]
+          })
+        }
+      }
+      return bad.slice(0, 10)
+    })
+    if (overflow.length)
+      console.log(filename, 'overflow:', JSON.stringify(overflow))
+    const output = path.join(OUT_DIR, filename)
+    await page.screenshot({ path: output, type: 'png' })
+    console.log('composed', path.relative(ROOT, output))
+  }
+
+  await browser.close()
+}
+
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isDirectRun) await main()

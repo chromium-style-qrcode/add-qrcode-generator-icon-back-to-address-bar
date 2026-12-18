@@ -34,6 +34,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { assertHeroMatchesStoreScreenshot } from './hero-match.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SKILL_DIR = path.resolve(HERE, '..')
@@ -686,6 +687,21 @@ const main = async () => {
       `Landing compare card would sit under the subtitle bar: ${JSON.stringify(landingLayout)}`
     )
     log('landing layout:', JSON.stringify(landingLayout))
+
+    // Hard guard: the 0:00 landing frame must keep the same hero copy,
+    // typography, line breaks, check icons and keycaps as the store hero.
+    const heroMatch = await assertHeroMatchesStoreScreenshot({
+      stage,
+      context,
+      lang: LANG,
+      log
+    })
+    log(
+      'hero match:',
+      LANG,
+      'matches store screenshot slide 1 —',
+      heroMatch.verified.join(', ')
+    )
 
     await stage.evaluate(() => {
       window.demo.closePopup()
