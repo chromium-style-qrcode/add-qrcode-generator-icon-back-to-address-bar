@@ -12,7 +12,8 @@
     "test": "pnpm test:unit && pnpm test:e2e",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "screenshots": "node scripts/capture-store-ui.mjs && node scripts/compose-store-screenshots.mjs",
+    "screenshots": "node scripts/capture-store-ui.mjs --locale en && node scripts/compose-store-screenshots.mjs --locale en && node scripts/capture-store-ui.mjs --locale zh-CN && node scripts/compose-store-screenshots.mjs --locale zh-CN && node scripts/compose-promo-tiles.mjs",
+    "promo": "node scripts/capture-store-ui.mjs --locale en && node scripts/compose-promo-tiles.mjs",
     "postinstall": "wxt prepare",
     "format": "prettier --write .",
     "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s -r 0"

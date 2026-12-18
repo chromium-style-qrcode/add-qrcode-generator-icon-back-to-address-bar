@@ -7,7 +7,103 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC_EXT = path.join(ROOT, '.output/chrome-mv3')
-const OUT_DIR = process.argv[2] || path.join(os.tmpdir(), 'qr-store-captures')
+
+const LOCALES = {
+  en: {
+    extensionLocale: 'en',
+    browserLocale: 'en-US',
+    tabs: { batch: 'Batch', history: 'History', decode: 'Decode' },
+    vcard: [
+      'Alex',
+      'Chen',
+      '+1 555 0100',
+      'alex@example.com',
+      'Example Studio'
+    ],
+    event: ['Product Launch', '20261218T100000', '20261218T110000', 'Online'],
+    batch: [
+      'https://example.com/',
+      'https://example.org/docs',
+      'https://example.net/pricing',
+      'Hello from QR Code Generator'
+    ],
+    history: [
+      {
+        text: 'https://add-qr-code-generator-icon-back-to-address-bar.dev/',
+        ts: Date.now()
+      },
+      {
+        text: 'https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar',
+        ts: Date.now() - 60000
+      },
+      { text: 'https://example.com/pricing', ts: Date.now() - 120000 },
+      {
+        text: 'https://example.com/docs/getting-started',
+        ts: Date.now() - 180000
+      },
+      { text: 'alex@example.com', ts: Date.now() - 240000 },
+      { text: 'Product Launch — 2026-12-18 10:00', ts: Date.now() - 300000 }
+    ]
+  },
+  'zh-CN': {
+    extensionLocale: 'zh_CN',
+    browserLocale: 'zh-CN',
+    tabs: { batch: '批量', history: '历史', decode: '解码' },
+    vcard: ['明', '陈', '+86 138 0000 0000', 'ming@example.com', '示例工作室'],
+    event: ['产品发布会', '20261218T100000', '20261218T110000', '线上'],
+    batch: [
+      'https://example.com/',
+      'https://example.org/docs',
+      'https://example.net/pricing',
+      '二维码生成器示例文本'
+    ],
+    history: [
+      {
+        text: 'https://add-qr-code-generator-icon-back-to-address-bar.dev/',
+        ts: Date.now()
+      },
+      {
+        text: 'https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar',
+        ts: Date.now() - 60000
+      },
+      { text: 'https://example.com/pricing', ts: Date.now() - 120000 },
+      {
+        text: 'https://example.com/docs/getting-started',
+        ts: Date.now() - 180000
+      },
+      { text: 'ming@example.com', ts: Date.now() - 240000 },
+      { text: '产品发布会 — 2026-12-18 10:00', ts: Date.now() - 300000 }
+    ]
+  }
+}
+
+const argv = process.argv.slice(2)
+const argValue = (name) => {
+  const index = argv.findIndex(
+    (arg) => arg === `--${name}` || arg.startsWith(`--${name}=`)
+  )
+  if (index === -1) return undefined
+  const arg = argv[index]
+  return arg.includes('=') ? arg.slice(name.length + 3) : argv[index + 1]
+}
+const positional = argv.find(
+  (arg, index) => !arg.startsWith('--') && !argv[index - 1]?.startsWith('--')
+)
+const LOCALE = argValue('locale') || 'en'
+const STRINGS = LOCALES[LOCALE]
+if (!STRINGS) {
+  console.error(
+    `Unknown locale "${LOCALE}". Expected: ${Object.keys(LOCALES).join(', ')}`
+  )
+  process.exit(1)
+}
+const OUT_DIR =
+  argValue('out') ||
+  positional ||
+  path.join(
+    os.tmpdir(),
+    LOCALE === 'en' ? 'qr-store-captures' : `qr-store-captures-${LOCALE}`
+  )
 
 const HERO_URL = 'https://add-qr-code-generator-icon-back-to-address-bar.dev/'
 
@@ -28,12 +124,15 @@ const DEFAULT_STYLE = {
   backgroundColor: '#ffffff'
 }
 
-const prepareEnglishExtension = () => {
+const prepareExtension = () => {
   const tmpExt = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-store-ext-'))
   fs.cpSync(SRC_EXT, tmpExt, { recursive: true })
   const localesDir = path.join(tmpExt, '_locales')
+  // Keep `en` as the manifest fallback alongside the target locale.
+  const keep = new Set(['en', STRINGS.extensionLocale])
   for (const name of fs.readdirSync(localesDir)) {
-    if (name !== 'en') fs.rmSync(path.join(localesDir, name), { recursive: true })
+    if (!keep.has(name))
+      fs.rmSync(path.join(localesDir, name), { recursive: true })
   }
   return tmpExt
 }
@@ -55,15 +154,16 @@ const setColorInput = async (page, index, value) => {
 
 const main = async () => {
   fs.mkdirSync(OUT_DIR, { recursive: true })
-  const extDir = prepareEnglishExtension()
+  const extDir = prepareExtension()
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
-    locale: 'en-US',
+    locale: STRINGS.browserLocale,
     deviceScaleFactor: 2,
     acceptDownloads: true,
     viewport: { width: 1280, height: 1200 },
     args: [
+      `--lang=${STRINGS.browserLocale}`,
       `--disable-extensions-except=${extDir}`,
       `--load-extension=${extDir}`
     ]
@@ -96,7 +196,11 @@ const main = async () => {
       await page.waitForFunction(
         () => {
           const canvas = document.querySelector('canvas')
-          return !!canvas && canvas.width > 240 && !document.querySelector('.animate-spin')
+          return (
+            !!canvas &&
+            canvas.width > 240 &&
+            !document.querySelector('.animate-spin')
+          )
         },
         undefined,
         { timeout: 10000 }
@@ -131,6 +235,10 @@ const main = async () => {
     // 1. Hero popup — free plan, default Chromium style.
     {
       const popup = await openPopup()
+      console.log(
+        'ui language:',
+        await popup.evaluate(() => chrome.i18n.getUILanguage())
+      )
       await setPopupText(popup, HERO_URL)
       await capturePopup(popup, 'popup_hero.png')
       await popup.close()
@@ -175,18 +283,11 @@ const main = async () => {
 
       // Batch tab.
       await popup.keyboard.press('Escape')
-      await popup.getByRole('button', { name: 'Batch', exact: true }).click()
-      await popup.waitForSelector('textarea')
       await popup
-        .locator('textarea')
-        .fill(
-          [
-            'https://example.com/',
-            'https://example.org/docs',
-            'https://example.net/pricing',
-            'Hello from QR Code Generator'
-          ].join('\n')
-        )
+        .getByRole('button', { name: STRINGS.tabs.batch, exact: true })
+        .click()
+      await popup.waitForSelector('textarea')
+      await popup.locator('textarea').fill(STRINGS.batch.join('\n'))
       await popup.waitForTimeout(200)
       await capturePopup(popup, 'popup_batch.png')
       await popup.close()
@@ -196,15 +297,20 @@ const main = async () => {
     {
       const popup = await openPopup()
       await popup.locator('select').first().selectOption('vcard')
-      await popup.waitForSelector('input[placeholder="First name"]')
+      await popup.waitForFunction(
+        () => document.querySelectorAll('input.chromium-input').length === 5
+      )
       const inputs = popup.locator('input.chromium-input')
-      const values = ['Alex', 'Chen', '+1 555 0100', 'alex@example.com', 'Example Studio']
-      for (let i = 0; i < values.length; i++) {
-        await inputs.nth(i).fill(values[i])
+      for (let i = 0; i < STRINGS.vcard.length; i++) {
+        await inputs.nth(i).fill(STRINGS.vcard[i])
       }
       await popup.waitForFunction(() => {
         const canvas = document.querySelector('canvas')
-        return !!canvas && canvas.width > 240 && !document.querySelector('.animate-spin')
+        return (
+          !!canvas &&
+          canvas.width > 240 &&
+          !document.querySelector('.animate-spin')
+        )
       })
       await popup.waitForTimeout(250)
       await capturePopup(popup, 'popup_contact.png')
@@ -215,15 +321,20 @@ const main = async () => {
     {
       const popup = await openPopup()
       await popup.locator('select').first().selectOption('event')
-      await popup.waitForSelector('input[placeholder="Event title"]')
+      await popup.waitForFunction(
+        () => document.querySelectorAll('input.chromium-input').length === 4
+      )
       const inputs = popup.locator('input.chromium-input')
-      const values = ['Product Launch', '20261218T100000', '20261218T110000', 'Online']
-      for (let i = 0; i < values.length; i++) {
-        await inputs.nth(i).fill(values[i])
+      for (let i = 0; i < STRINGS.event.length; i++) {
+        await inputs.nth(i).fill(STRINGS.event[i])
       }
       await popup.waitForFunction(() => {
         const canvas = document.querySelector('canvas')
-        return !!canvas && canvas.width > 240 && !document.querySelector('.animate-spin')
+        return (
+          !!canvas &&
+          canvas.width > 240 &&
+          !document.querySelector('.animate-spin')
+        )
       })
       await popup.waitForTimeout(250)
       await capturePopup(popup, 'popup_event.png')
@@ -234,18 +345,13 @@ const main = async () => {
     {
       const popup = await openPopup()
       await popup.waitForTimeout(800)
-      await popup.evaluate(() => {
-        const items = [
-          { text: 'https://add-qr-code-generator-icon-back-to-address-bar.dev/', ts: Date.now() },
-          { text: 'https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar', ts: Date.now() - 60000 },
-          { text: 'https://example.com/pricing', ts: Date.now() - 120000 },
-          { text: 'https://example.com/docs/getting-started', ts: Date.now() - 180000 },
-          { text: 'alex@example.com', ts: Date.now() - 240000 },
-          { text: 'Product Launch — 2026-12-18 10:00', ts: Date.now() - 300000 }
-        ]
-        return chrome.storage.local.set({ history: items })
-      })
-      await popup.getByRole('button', { name: 'History', exact: true }).click()
+      await popup.evaluate(
+        (items) => chrome.storage.local.set({ history: items }),
+        STRINGS.history
+      )
+      await popup
+        .getByRole('button', { name: STRINGS.tabs.history, exact: true })
+        .click()
       await popup.waitForSelector('ul li button')
       await popup.waitForTimeout(400)
       await capturePopup(popup, 'popup_history.png')
@@ -265,14 +371,20 @@ const main = async () => {
       await setPopupText(generator, 'https://example.com/decode-me')
       const [download] = await Promise.all([
         generator.waitForEvent('download'),
-        generator.locator('.chromium-button-container .relative > button:not([aria-haspopup])').click()
+        generator
+          .locator(
+            '.chromium-button-container .relative > button:not([aria-haspopup])'
+          )
+          .click()
       ])
       const sourcePath = path.join(OUT_DIR, 'decode-source.png')
       await download.saveAs(sourcePath)
       await generator.close()
 
       const popup = await openPopup()
-      await popup.getByRole('button', { name: 'Decode', exact: true }).click()
+      await popup
+        .getByRole('button', { name: STRINGS.tabs.decode, exact: true })
+        .click()
       await popup.waitForSelector('input[type="file"]', { state: 'attached' })
       await popup.locator('input[type="file"]').setInputFiles(sourcePath)
       try {
@@ -281,7 +393,12 @@ const main = async () => {
         console.log('decode result did not appear in time')
       }
       await popup.waitForTimeout(300)
-      console.log('decode text:', (await popup.locator('body').innerText()).slice(0, 400).replace(/\n+/g, ' | '))
+      console.log(
+        'decode text:',
+        (await popup.locator('body').innerText())
+          .slice(0, 400)
+          .replace(/\n+/g, ' | ')
+      )
       await capturePopup(popup, 'popup_decode.png')
       await popup.close()
       await seed({ ...DEFAULT_STYLE })

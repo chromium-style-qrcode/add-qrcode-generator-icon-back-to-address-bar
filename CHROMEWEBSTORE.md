@@ -40,14 +40,16 @@ English
 | Screenshot 3 — high-resolution export (Pro) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/03-high-res-export.png` |
 | Screenshot 4 — Pro toolkit (Pro) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/04-pro-toolkit.png` |
 | Screenshot 5 — decode & shortcuts (free) | 1280×800 RGB PNG | ✅ Ready (submitted for review) | `promo/screenshots/05-decode-shortcuts.png` |
+| Chinese Screenshots (zh-CN) | 1280×800 RGB PNG | ✅ Ready | `promo/screenshots/zh-cn/01–05` |
 | Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | `promo/promo_small_440x280.png` |
 | Marquee Promo Tile | 1400×560 | ✅ Ready | `promo/promo_large_1400x560.png` |
 | Promotional Video (global) | YouTube URL | ✅ Live | https://www.youtube.com/watch?v=5jD7RR91duk |
 
-Regenerate the screenshots (requires `pnpm exec playwright install chromium` once):
+Regenerate the screenshots and promo tiles (requires `pnpm exec playwright install chromium` once):
 
 ```bash
-pnpm screenshots
+pnpm screenshots   # English + zh-CN store screenshots and both promo tiles
+pnpm promo         # Promo tiles only
 ```
 
 ### Screenshot Notes
