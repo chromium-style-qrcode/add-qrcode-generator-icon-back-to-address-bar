@@ -38,6 +38,20 @@
     })
   }
 
+  var TICK_HTML =
+    '<span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"/></svg></span>'
+
+  function fillChecklist(id, items) {
+    var el = document.getElementById(id)
+    if (!el) return
+    el.innerHTML = ''
+    ;(items || []).forEach(function (item) {
+      var li = document.createElement('li')
+      li.innerHTML = TICK_HTML + '<span class="check-text">' + item + '</span>'
+      el.appendChild(li)
+    })
+  }
+
   function applyCopy(copy) {
     document.documentElement.lang = copy.htmlLang || copy.lang || 'en'
     document.title = copy.meta && copy.meta.title ? copy.meta.title : document.title
@@ -51,7 +65,7 @@
     text('page-eyebrow', s.eyebrow)
     html('page-h1', s.h1)
     text('page-lead', s.lead)
-    fillList('page-checklist', s.checklist)
+    fillChecklist('page-checklist', s.checklist)
     text('cmp-label', s.compareLabel)
     text('cmp-path', s.comparePath)
     text('popup-label', s.popupLabel)

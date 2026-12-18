@@ -266,10 +266,10 @@ body.popup-open #ext-btn {
 .page-brand {
   position: absolute;
   left: 56px;
-  top: 34px;
+  top: 18px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -285,7 +285,7 @@ body.popup-open #ext-btn {
 .page-hero {
   position: absolute;
   left: 56px;
-  top: 84px;
+  top: 68px;
   width: 780px;
 }
 
@@ -304,46 +304,55 @@ body.popup-open #ext-btn {
   border: 1px solid rgba(26, 115, 232, 0.16);
 }
 
+/* Landing hero typography mirrors the Chrome Web Store hero screenshot
+   (scripts/compose-store-screenshots.mjs, slide 1) so the 0:00 frame and the
+   listing artwork show the same copy, type scale, ticks and keycaps. */
+.page-hero .eyebrow {
+  padding: 8px 14px;
+  font-size: 13px;
+  letter-spacing: 0.13em;
+}
+
 .page-hero h1 {
-  margin: 20px 0 0;
-  font-size: 60px;
-  line-height: 1.03;
+  margin: 12px 0 0;
+  font-size: 64px;
+  line-height: 1.04;
   letter-spacing: -0.038em;
   font-weight: 800;
   color: #16181d;
-  max-width: 720px;
+  max-width: 560px;
 }
 
 .lead {
-  margin: 20px 0 0;
-  font-size: 20px;
+  margin: 12px 0 0;
+  font-size: 21px;
   line-height: 1.48;
   color: #4c5364;
-  max-width: 640px;
+  max-width: 545px;
 }
 
 .checklist {
   list-style: none;
-  margin: 24px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 15px;
 }
 
 .checklist li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 18px;
-  font-weight: 500;
+  gap: 13px;
+  font-size: 19px;
+  font-weight: 520;
   color: #2a2f3a;
   line-height: 1.35;
 }
 
 .tick {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   flex: none;
   border-radius: 50%;
   display: inline-flex;
@@ -351,24 +360,24 @@ body.popup-open #ext-btn {
   justify-content: center;
   background: #1a73e8;
   color: #fff;
-  box-shadow: 0 4px 10px rgba(26, 115, 232, 0.28);
+  box-shadow: 0 4px 12px rgba(26, 115, 232, 0.32);
 }
 
 .tick svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 .kbd {
   display: inline-flex;
   align-items: center;
-  padding: 1px 7px;
-  border-radius: 6px;
+  padding: 2px 8px;
+  border-radius: 7px;
   background: #fff;
   border: 1px solid #d9e0eb;
   box-shadow: 0 1px 0 #cfd6e2;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: #384152;
 }
@@ -376,13 +385,14 @@ body.popup-open #ext-btn {
 .page-compare {
   position: absolute;
   left: 56px;
-  /* Kept above the bottom subtitle bar (subtitle top ~661 px, compare bottom
-     ~653 px) so Chrome's built-in steps stay readable under the narration. */
-  top: 530px;
+  /* Slimmed and pushed to the bottom of the hero column (top 626 px, bottom
+     ~655 px) so it clears the larger screenshot-matched hero copy while
+     staying above the bottom subtitle bar (top ~672 px). */
+  top: 538px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 5px 12px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(26, 115, 232, 0.12);
@@ -1166,11 +1176,41 @@ body.scene-outro #outro {
 
 /* Locale-aware typography tweaks for CJK copy. */
 
+body.lang-zh .page-brand,
+body.lang-zh .page-hero {
+  font-family:
+    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body.lang-zh .page-brand {
+  letter-spacing: 0;
+}
+
+body.lang-zh .page-hero .eyebrow,
+body.lang-ja .page-hero .eyebrow {
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
 body.lang-zh .page-hero h1,
 body.lang-ja .page-hero h1 {
-  font-size: 56px;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  font-size: 64px;
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+
+body.lang-zh .page-hero .lead,
+body.lang-ja .page-hero .lead {
+  line-height: 1.62;
+  /* A hair wider than the 545 px listing column so the zh sentence breaks
+     into two full lines instead of leaving "龙。" alone on a third line. */
+  max-width: 600px;
+}
+
+body.lang-zh .page-hero .checklist li,
+body.lang-ja .page-hero .checklist li {
+  line-height: 1.45;
 }
 
 body.lang-zh .outro-left h1,
@@ -1187,8 +1227,8 @@ body.lang-ja #chapter-title {
   letter-spacing: -0.01em;
 }
 
-body.lang-zh .eyebrow,
-body.lang-ja .eyebrow {
+body.lang-zh .outro-left .eyebrow,
+body.lang-ja .outro-left .eyebrow {
   letter-spacing: 0.06em;
 }
 

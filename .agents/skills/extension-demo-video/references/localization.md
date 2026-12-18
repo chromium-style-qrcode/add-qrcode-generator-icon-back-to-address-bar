@@ -65,8 +65,13 @@ Rules of thumb:
 3. Translate `stage`, `chapters`, `toasts`, `outro`, `narration`.
    - Keep HTML snippets (`<span class="kbd">`, `<strong>`, `<kbd>`) in stage,
      checklist, outro items. `stage.h1` and `outro.h1` are rendered as HTML
-     too, so use `<br>` to place a deliberate line break (keep the headline
-     wording and breaks in sync with the Chrome Web Store screenshots).
+     too, so use `<br>` to place a deliberate line break.
+   - The landing `stage` copy (brand, eyebrow, h1, lead, checklist) and its
+     typography mirror slide 1 of `scripts/compose-store-screenshots.mjs`
+     (en → `promo/screenshots/01-hero.png`, zh-CN →
+     `promo/screenshots/zh-cn/01-hero.png`). When the store hero copy changes,
+     update the locale JSON and `assets/stage.css` together so the video's
+     0:00 frame stays consistent with the listing artwork.
    - Keep `{w}`, `{h}`, `{kb}` placeholders in `toasts`.
    - Keep UI selectors/assertions locale-independent (no text lookups).
    - `narration` entries may be a string (subtitle = TTS) or

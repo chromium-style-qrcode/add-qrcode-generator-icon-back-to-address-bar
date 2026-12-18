@@ -20,13 +20,13 @@
     "tabTitle": "二维码生成器 · 2.0",
     "url": "add-qr-code-generator-icon-back-to-address-bar.dev",
     "brand": "Chrome 二维码生成器",
-    "eyebrow": "Chromium 风格二维码 · 2.0 版",
+    "eyebrow": "Chromium 风格二维码 · v2.0",
     "h1": "二维码，<br>重新回到地址栏。",
-    "lead": "为任意网页或文本生成 Chromium 风格二维码——圆形模块、圆角定位图案，中间还有那只 Chrome 小恐龙。",
+    "lead": "为任意页面或文本生成 Chromium 风格二维码 —— 圆形模块、圆角定位图案，中间还有标志性的 Chrome 小恐龙。",
     "checklist": [
-      "点击工具栏图标，一步生成",
+      "点击工具栏图标，一键生成",
       "按下 <span class=\"kbd\">Alt</span> + <span class=\"kbd\">Shift</span> + <span class=\"kbd\">Q</span>",
-      "右键网页或选中的文字",
+      "右键点击页面或选中的文本",
       "在地址栏输入 <span class=\"kbd\">qr</span>"
     ],
     "compareLabel": "Chrome 自带二维码",
