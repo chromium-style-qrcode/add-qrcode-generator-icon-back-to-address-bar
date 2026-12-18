@@ -21,7 +21,7 @@
     "url": "add-qr-code-generator-icon-back-to-address-bar.dev",
     "brand": "Chrome 二维码生成器",
     "eyebrow": "Chromium 风格二维码 · 2.0 版",
-    "h1": "二维码，回到地址栏。",
+    "h1": "二维码，<br>重新回到地址栏。",
     "lead": "为任意网页或文本生成 Chromium 风格二维码——圆形模块、圆角定位图案，中间还有那只 Chrome 小恐龙。",
     "checklist": [
       "点击工具栏图标，一步生成",
@@ -152,7 +152,7 @@
   "outro": {
     "brand": "Chrome 二维码生成器",
     "eyebrow": "Chromium 风格二维码 · 2.0 版",
-    "h1": "二维码，回到地址栏。",
+    "h1": "二维码，<br>重新回到地址栏。",
     "p": "样式随心定制，任意尺寸导出，Pro 解锁更多效率工具。",
     "ctaTitle": "Chrome 应用商店免费安装",
     "ctaSub": "恢复地址栏二维码生成图标 · Pro 一次性买断 $9.99",

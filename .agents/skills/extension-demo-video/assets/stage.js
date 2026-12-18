@@ -49,7 +49,7 @@
     text('omni-url', s.url)
     text('page-brand', s.brand)
     text('page-eyebrow', s.eyebrow)
-    text('page-h1', s.h1)
+    html('page-h1', s.h1)
     text('page-lead', s.lead)
     fillList('page-checklist', s.checklist)
     text('cmp-label', s.compareLabel)
@@ -61,7 +61,7 @@
     var o = copy.outro
     text('outro-brand', o.brand)
     text('outro-eyebrow', o.eyebrow)
-    text('outro-h1', o.h1)
+    html('outro-h1', o.h1)
     text('outro-p', o.p)
     text('outro-cta-title', o.ctaTitle)
     text('outro-cta-sub', o.ctaSub)

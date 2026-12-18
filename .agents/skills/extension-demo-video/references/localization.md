@@ -64,7 +64,9 @@ Rules of thumb:
      "pitch": "+0Hz", "say": { "name": "<say fallback>", "rate": <wpm> } }`.
 3. Translate `stage`, `chapters`, `toasts`, `outro`, `narration`.
    - Keep HTML snippets (`<span class="kbd">`, `<strong>`, `<kbd>`) in stage,
-     checklist, outro items.
+     checklist, outro items. `stage.h1` and `outro.h1` are rendered as HTML
+     too, so use `<br>` to place a deliberate line break (keep the headline
+     wording and breaks in sync with the Chrome Web Store screenshots).
    - Keep `{w}`, `{h}`, `{kb}` placeholders in `toasts`.
    - Keep UI selectors/assertions locale-independent (no text lookups).
    - `narration` entries may be a string (subtitle = TTS) or
