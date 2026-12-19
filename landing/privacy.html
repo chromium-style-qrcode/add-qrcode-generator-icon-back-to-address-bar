@@ -23,7 +23,7 @@
   <body>
     <div class="wrap">
       <h1>Privacy Policy</h1>
-      <p><em>Last updated: 2026-11-19</em></p>
+      <p><em>Last updated: 2026-12-19</em></p>
 
       <p>
         Add QR Code Generator Icon Back To Address Bar is a Chrome extension. Short version: it generates QR
@@ -33,15 +33,17 @@
 
       <h2>What it stores</h2>
       <p>
-        Your settings are saved locally using <code>chrome.storage</code>. That
-        covers your QR code appearance preferences (logo, module shape, corner
-        style, colors) and your generation history. If you activate Pro, your
-        license key and activation status are also stored locally.
+        Your QR code appearance preferences (logo, module shape, corner style,
+        colors), Pro license key and activation status are stored using
+        <code>chrome.storage</code>. Your generation history and a random
+        device identifier used for Pro activation are stored locally on this
+        device.
       </p>
       <p>
-        If you have Chrome sync turned on, these settings may sync across your
-        own devices through Google's sync system. They never leave that system,
-        and they are never sent to us.
+        If you have Chrome sync turned on, your appearance preferences and Pro
+        license status may sync across your own devices through Google's sync
+        system. Generation history stays on this device and is not synced. We
+        never receive this data from Google.
       </p>
 
       <h2>How QR generation works</h2>
@@ -63,9 +65,10 @@
       <ul>
         <li>
           <strong>Google Chrome sync</strong> — if you have browser sync enabled,
-          your settings and generation history are synced across your own
-          devices through Google's sync system. This is optional and controlled
-          entirely by your Chrome settings.
+          your QR appearance preferences and Pro license status are synced
+          across your own devices through Google's sync system. Your generation
+          history and device identifier stay on the local device. This is
+          optional and controlled entirely by your Chrome settings.
         </li>
         <li>
           <strong>Waffo Pancake</strong> (payment processor) — when you purchase
@@ -110,7 +113,7 @@
 
       <h2>Permissions</h2>
       <p>
-        <strong>storage</strong> — saves the settings and history described above.
+        <strong>storage</strong> — saves your appearance preferences, Pro license status, generation history, and device identifier described above.
       </p>
       <p>
         <strong>activeTab</strong> — granted only when you click the icon or use
@@ -125,7 +128,7 @@
       <h2>What it does not do</h2>
       <ul>
         <li>No analytics, no tracking, no ads.</li>
-        <li>No collecting personal info, browsing history, or page content.</li>
+        <li>No collecting personal info beyond the checkout email used to issue your Pro license, no browsing history, and no page content.</li>
         <li>No uploading the text you encode or the images you decode.</li>
       </ul>
 
