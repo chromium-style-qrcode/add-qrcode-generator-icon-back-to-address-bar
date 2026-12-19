@@ -43,7 +43,7 @@ English
 | Chinese Screenshots (zh-CN) | 1280×800 RGB PNG | ✅ Ready | `promo/screenshots/zh-cn/01-hero.png` … `05-decode-shortcuts.png` |
 | Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | `promo/promo_small_440x280.png` |
 | Marquee Promo Tile | 1400×560 | ✅ Ready | `promo/promo_large_1400x560.png` |
-| Promotional Video (global) | YouTube URL | ✅ Live | https://www.youtube.com/watch?v=5jD7RR91duk |
+| Promotional Video (global) | YouTube URL | ✅ Live | https://www.youtube.com/watch?v=PLTQRZ2_G0Q |
 
 Regenerate the screenshots and promo tiles (requires `pnpm exec playwright install chromium` once):
 
@@ -131,9 +131,10 @@ https://add-qr-code-generator-icon-back-to-address-bar.dev/
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 2.0.3 | 2026-12-19 | Bug fixes: match QR container background to the configured color, contain long history scrolling inside the popup, align zh-CN/demo-video copy with store screenshots. | Published |
-| 2.0.2 | 2026-12-17 | First published 2.0 release: Pro licensing (Waffo Pancake checkout, license server, activation UI), SVG export, high-res PNG (2×/4×), batch ZIP export, vCard/calendar QR codes, QR decoding, style customization, context menu, omnibox "qr" command, searchable history, localized extension name/description (7 locales). | Published |
-| 2.0.0 | 2026-11-19 | Initial 2.0 draft; superseded by 2.0.2 before release (no 2.0.0 tag/release). | Draft (superseded) |
+| 2.0.3 | 2026-12-19 | Bug fixes: match QR container background to the configured color, contain long history scrolling inside the popup, align zh-CN/demo-video copy with store screenshots. | Published (auto-published via tag) |
+| 2.0.2 | 2026-12-17 | Add 2×/4× high-res PNG export; fix QR style rendering (module shape, locator style, style refresh, logo aspect ratio); record history only after the current QR is generated; fix Waffo checkout store slug on the landing page; add store screenshots and narrated demo video. | Published (auto-published via tag) |
+| 2.0.1 | 2026-11-20 | Localize the extension name and short description across all 7 languages (`__MSG_extName__` / `__MSG_extDescription__`). | Published (manual upload, CWS update 2026-11-22; tag backfilled) |
+| 2.0.0 | 2026-11-19 | Initial 2.0 release: Pro licensing (Waffo Pancake checkout, license server, activation UI), SVG export, batch ZIP export, vCard/calendar QR codes, QR decoding (upload + current page), style customization, right-click context menu, omnibox "qr" command, generation history with search (50 free / 500 Pro), 7-language UI. | Published (manual upload; tag backfilled) |
 | 1.6.0 | 2026-02-07 | Add Japanese, Portuguese, French, and Hindi translations. | Published |
 | 1.5.0 | 2026-01-24 | Add uninstall feedback form URL. | Published |
 | 1.4.0 | 2025-12-12 | Add custom logo upload. | Published |
@@ -149,7 +150,7 @@ https://add-qr-code-generator-icon-back-to-address-bar.dev/
 ### Technical Notes for Reviewers
 - QR rendering uses a locally bundled WebAssembly module (`wasm/qrcode_bg.wasm` from `@chromium-style-qrcode/generator`); the extension CSP includes `'wasm-unsafe-eval'` for this reason. No remote code is loaded or executed.
 - No analytics, tracking, ads, or remote configuration. All QR generation and decoding happen locally.
-- Store listing assets (screenshots, promo tiles, demo video) are uploaded manually in the Chrome Web Store dashboard. The GitHub release workflow only uploads and auto-publishes the extension ZIP on version tags (`2.0.2` and `2.0.3` were published this way).
+- Store listing assets (screenshots, promo tiles, demo video) are uploaded manually in the Chrome Web Store dashboard. The GitHub release workflow only uploads and auto-publishes the extension ZIP on version tags (`2.0.2` and `2.0.3` were published this way; `2.0.0` and `2.0.1` were uploaded manually before tag-based releases).
 
 ### Rejection History
 <!-- None yet. -->

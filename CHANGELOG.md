@@ -7,24 +7,37 @@
 - drop duplicate caption pill, use background-free subtitles without trailing periods ([777a774](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/777a7748336fdd3f1673349dab89bc258446b824))
 - **ui:** match QR container background and contain history scroll ([9bb8260](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/9bb8260ddfbcdc83193ece0ac3ce1eb44c34f248))
 
-## [2.0.2](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/1.6.0...2.0.2) (2026-12-17)
+## [2.0.2](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/2.0.1...2.0.2) (2026-12-17)
 
 ### Features
 
 - add high-res PNG export and fix QR style rendering ([61ed308](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/61ed3080ed7415ef564988faf337d618c0255ffa))
 - add localized narrated demo video skill ([393855a](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/393855a80eb5f3340e9a7a5865b172ba21105b1e))
-- add Pro licensing (gating, activation UI, SVG export, license server) ([46cd072](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/46cd0723a41bd54f3052d5ef6f78fc906c2a29eb))
-- add promo image generator and Chrome Web Store promotional assets ([d23bcdb](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/d23bcdb8492c725f79ab610569b38c9eff164b04))
-- add QR style customization, context menu, scan, history, and omnibox ([5c1548b](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/5c1548b1a653a54603cd67c0f342cc9f916f77ba))
-- **i18n:** localize extension name and description ([d4efef9](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/d4efef9aa503201ca860ce27bd36fed75a9fd6a3))
-- **pro:** add batch export, vCard/calendar, unlimited history + search, SVG logo ([2ac88f3](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/2ac88f3e81ac45421889812a6c8a8d73f522e7ea))
-- **ui:** show a hint when the current page URL is not accessible ([fc26346](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/fc26346885fa00ee4b296db2fbfce95b3048d06c))
 - use Edge neural TTS for demo video narration ([c8b15ab](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/c8b15ab45eaaf3ae39bcfa5b32bcc702a766ef30))
 
 ### Bug Fixes
 
 - **landing:** correct Waffo checkout store slug ([0a267b6](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/0a267b66a88059025c7ce965860b4414460de287))
 - record history only after the current QR is generated ([e2f27ff](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/e2f27ffaf0a76472c8efda9b22d2215afb1c7a8a))
+
+## [2.0.1](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/2.0.0...2.0.1) (2026-11-20)
+
+### Features
+
+- **i18n:** localize extension name and description ([d4efef9](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/d4efef9aa503201ca860ce27bd36fed75a9fd6a3))
+
+## [2.0.0](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/1.6.0...2.0.0) (2026-11-18)
+
+### Features
+
+- add Pro licensing (gating, activation UI, SVG export, license server) ([46cd072](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/46cd0723a41bd54f3052d5ef6f78fc906c2a29eb))
+- add promo image generator and Chrome Web Store promotional assets ([d23bcdb](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/d23bcdb8492c725f79ab610569b38c9eff164b04))
+- add QR style customization, context menu, scan, history, and omnibox ([5c1548b](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/5c1548b1a653a54603cd67c0f342cc9f916f77ba))
+- **pro:** add batch export, vCard/calendar, unlimited history + search, SVG logo ([2ac88f3](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/2ac88f3e81ac45421889812a6c8a8d73f522e7ea))
+- **ui:** show a hint when the current page URL is not accessible ([fc26346](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/fc26346885fa00ee4b296db2fbfce95b3048d06c))
+
+### Bug Fixes
+
 - **ui:** keep popup height consistent and fix hint spacing ([9527241](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/9527241d90cfa20ba4adad64fffb75e46935baaf))
 
 ## [1.6.0](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/1.5.0...1.6.0) (2026-02-07)
