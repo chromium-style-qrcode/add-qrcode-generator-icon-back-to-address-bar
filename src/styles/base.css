@@ -36,6 +36,7 @@
   --chromium-tooltip: #dadce0;
   --chromium-tooltip-hover: #c8c9ca;
   --chromium-background: #ffffff;
+  --chromium-scrollbar-thumb: #80868b;
 }
 
 .dark {
@@ -70,6 +71,7 @@
   --chromium-tooltip: #3c4043;
   --chromium-tooltip-hover: #4f5155;
   --chromium-background: #202124;
+  --chromium-scrollbar-thumb: #9aa0a6;
 }
 
 @theme inline {
@@ -303,5 +305,10 @@
       outline: none;
       background-color: var(--chromium-hover);
     }
+  }
+
+  .chromium-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--chromium-scrollbar-thumb) transparent;
   }
 }

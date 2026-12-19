@@ -24,6 +24,56 @@ const resetHistory = async (page: Page) => {
   await expect.poll(() => readHistory(page)).toEqual([])
 }
 
+test('long history scrolls inside the list without growing the popup', async ({
+  extension
+}) => {
+  const popup = await openPopup(extension.context, extension.extensionId)
+  await expect.poll(() => readHistory(popup)).toContain(QR_TEXT)
+  await resetHistory(popup)
+
+  const items = Array.from({ length: 60 }, (_, i) => ({
+    text: `https://example.com/history-item-${i}`,
+    ts: Date.now() - i * 1000
+  }))
+  await popup.evaluate(
+    (history) => chrome.storage.local.set({ history }),
+    items
+  )
+
+  const tabs = popup.locator('div.flex.gap-1.border-b > button')
+  await tabs.nth(3).click()
+  const list = popup.locator('ul')
+  await expect(list.locator('li')).toHaveCount(items.length)
+
+  const layout = await popup.evaluate(() => {
+    const bubble = document.querySelector('.chromium-bubble')
+    const ul = document.querySelector('ul')
+    if (!bubble || !ul) throw new Error('popup layout not found')
+    return {
+      bubbleClientHeight: bubble.clientHeight,
+      bubbleScrollHeight: bubble.scrollHeight,
+      docClientHeight: document.documentElement.clientHeight,
+      docScrollHeight: document.documentElement.scrollHeight,
+      listClientHeight: ul.clientHeight,
+      listScrollHeight: ul.scrollHeight,
+      overflowY: getComputedStyle(ul).overflowY,
+      scrollbarWidth: getComputedStyle(ul).scrollbarWidth
+    }
+  })
+  expect(layout.bubbleScrollHeight).toBe(layout.bubbleClientHeight)
+  expect(layout.docScrollHeight).toBeLessThanOrEqual(layout.docClientHeight)
+  expect(layout.listScrollHeight).toBeGreaterThan(layout.listClientHeight)
+  expect(layout.overflowY).toBe('auto')
+  expect(layout.scrollbarWidth).toBe('thin')
+
+  const scrollTop = await list.evaluate((el) => {
+    el.scrollTop = 120
+    return el.scrollTop
+  })
+  expect(scrollTop).toBeGreaterThan(0)
+  await popup.close()
+})
+
 test('typing a new URL records only the final, generated value in history', async ({
   extension
 }) => {

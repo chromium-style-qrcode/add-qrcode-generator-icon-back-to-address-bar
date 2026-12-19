@@ -45,7 +45,7 @@ function HistoryView({ onSelect }: HistoryViewProps) {
   }
 
   return (
-    <div className='flex flex-1 flex-col gap-2 px-4 py-3'>
+    <div className='flex min-h-0 flex-1 flex-col gap-2 px-4 py-3'>
       <div className='flex items-center gap-2'>
         <Input
           value={query}
@@ -65,7 +65,7 @@ function HistoryView({ onSelect }: HistoryViewProps) {
       <span className='text-xs text-[var(--chromium-secondary-text)]'>
         {i18n.t('history_count', [filtered.length])}
       </span>
-      <ul className='flex flex-1 flex-col gap-1 overflow-y-auto'>
+      <ul className='chromium-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto'>
         {filtered.length === 0 ? (
           <li className='px-2 py-3 text-center text-xs text-[var(--chromium-secondary-text)]'>
             {i18n.t('history_no_results')}

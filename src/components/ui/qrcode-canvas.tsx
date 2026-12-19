@@ -1,6 +1,7 @@
 import { useRef, useEffect, forwardRef } from 'react'
 
 import { ErrorType, renderQRCodeToCanvas } from '@/src/hooks/use-qrcode'
+import { DEFAULT_CONFIG } from '@/src/constant/default'
 
 interface QRCodeCanvasProps extends Partial<{
   isLoading: boolean
@@ -10,12 +11,32 @@ interface QRCodeCanvasProps extends Partial<{
   qrSize: number
   originalSize: number
   qrData: Uint8Array | null
+  backgroundColor?: string
   styleVersion?: number
+}
+
+const withAlpha = (color: string, alpha: number) => {
+  const hex = color.replace(/^#/, '')
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return `rgba(255, 255, 255, ${alpha})`
+  const value = parseInt(hex, 16)
+  const r = (value >> 16) & 255
+  const g = (value >> 8) & 255
+  const b = value & 255
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
   (
-    { error, qrData, qrSize, errorType, isLoading, originalSize, styleVersion },
+    {
+      error,
+      qrData,
+      qrSize,
+      errorType,
+      isLoading,
+      originalSize,
+      backgroundColor = DEFAULT_CONFIG.backgroundColor,
+      styleVersion
+    },
     ref
   ) => {
     const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -28,7 +49,6 @@ export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
         renderQRCodeToCanvas(canvas, qrData, qrSize, originalSize)
         return
       }
-      // Clear canvas with white background (matching Chromium)
       const ctx = canvas.getContext('2d')
       if (!ctx) return
 
@@ -36,9 +56,9 @@ export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
 
       canvas.height = canvas.width = size
       canvas.style.height = canvas.style.width = `${size}px`
-      ctx.fillStyle = '#FFFFFF' // White background matching Chromium
+      ctx.fillStyle = backgroundColor
       ctx.fillRect(0, 0, size, size)
-    }, [qrData, qrSize, originalSize, styleVersion])
+    }, [qrData, qrSize, originalSize, backgroundColor, styleVersion])
 
     return (
       <>
@@ -55,7 +75,10 @@ export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
         />
         {/* Error overlay matching Chromium style */}
         {error && errorType !== ErrorType.InputTooLong && (
-          <div className='absolute inset-0 flex items-center justify-center bg-white/90 p-2.5'>
+          <div
+            className='absolute inset-0 flex items-center justify-center p-2.5'
+            style={{ backgroundColor: withAlpha(backgroundColor, 0.9) }}
+          >
             <p className='text-center text-xs leading-4 text-[#d93025]'>
               {error}
             </p>
@@ -63,7 +86,10 @@ export const QRCodeCanvas = forwardRef<HTMLCanvasElement, QRCodeCanvasProps>(
         )}
         {/* Loading overlay */}
         {isLoading && (
-          <div className='absolute inset-0 flex items-center justify-center bg-white/75'>
+          <div
+            className='absolute inset-0 flex items-center justify-center'
+            style={{ backgroundColor: withAlpha(backgroundColor, 0.75) }}
+          >
             <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-[#1a73e8]'></div>
           </div>
         )}

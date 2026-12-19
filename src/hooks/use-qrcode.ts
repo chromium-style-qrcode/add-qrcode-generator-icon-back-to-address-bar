@@ -120,6 +120,8 @@ interface QRCodeState {
   generatedText: string | null
   /** True once the WASM generator is initialized and ready to generate. */
   wasmReady: boolean
+  /** Background color configured for the QR code. */
+  backgroundColor: string
   /** Bumped whenever style config is (re)loaded so the canvas re-renders. */
   styleVersion: number
 }
@@ -140,6 +142,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
     generatedText: null,
     isLoading: false,
     wasmReady: false,
+    backgroundColor: DEFAULT_CONFIG.backgroundColor,
     styleVersion: 0
   })
   const wasmModuleRef = useRef<WasmQRGenerator>(null)
@@ -176,6 +179,7 @@ export const useQRCode = (): [QRCodeState, QRCodeActions] => {
         loadCustomLogoFromDataUrl(result.customLogo)
         setState((prev) => ({
           ...prev,
+          backgroundColor,
           styleVersion: prev.styleVersion + 1
         }))
       }

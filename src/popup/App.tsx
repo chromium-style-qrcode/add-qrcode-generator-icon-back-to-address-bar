@@ -296,6 +296,7 @@ function App() {
     errorType,
     isLoading,
     originalSize,
+    backgroundColor,
     styleVersion
   } = qrState
   const showInputLengthError =
@@ -363,7 +364,10 @@ function App() {
       <div className='flex flex-1 min-h-0 flex-col'>
         {showQR ? (
           <>
-            <div className='chromium-qr-container relative flex items-center justify-center self-center overflow-hidden border-2 bg-white'>
+            <div
+              className='chromium-qr-container relative flex items-center justify-center self-center overflow-hidden border-2'
+              style={{ backgroundColor }}
+            >
               <QRCodeCanvas
                 {...{
                   qrData,
@@ -371,6 +375,7 @@ function App() {
                   errorType,
                   isLoading,
                   originalSize,
+                  backgroundColor,
                   styleVersion
                 }}
                 error={error && !showInputLengthError ? error : null}

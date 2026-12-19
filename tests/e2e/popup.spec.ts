@@ -82,6 +82,13 @@ test('applies style settings to the popup and 1x PNG; free users are gated from 
   const canvasProbe = await probeCanvas(popup, 1)
   expect(canvasProbe.size).toEqual([450, 450])
   expect(canvasProbe.background).toEqual([0, 0, 255, 255])
+  await expect
+    .poll(() =>
+      popup
+        .locator('.chromium-qr-container')
+        .evaluate((el) => getComputedStyle(el).backgroundColor)
+    )
+    .toBe('rgb(0, 0, 255)')
   expect(canvasProbe.locatorCorner).toEqual([255, 0, 0, 255])
   expect(canvasProbe.foregroundModules).toBeGreaterThan(0)
   expect(canvasProbe.squareCorners).toBeGreaterThan(0)
