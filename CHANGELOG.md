@@ -1,3 +1,12 @@
+## [2.0.3](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/2.0.2...2.0.3) (2026-12-19)
+
+### Bug Fixes
+
+- **demo-video:** align zh-CN headline with store screenshots ([da15cd6](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/da15cd6454c214f32993e2988f8719beb93a4f8e))
+- **demo-video:** match landing hero copy and styling to store screenshot ([cde33ef](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/cde33ef65f173ca06c9c2b0b8391460512bc5080))
+- drop duplicate caption pill, use background-free subtitles without trailing periods ([777a774](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/777a7748336fdd3f1673349dab89bc258446b824))
+- **ui:** match QR container background and contain history scroll ([9bb8260](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/commit/9bb8260ddfbcdc83193ece0ac3ce1eb44c34f248))
+
 ## [2.0.2](https://github.com/chromium-style-qrcode/add-qrcode-generator-icon-back-to-address-bar/compare/1.6.0...2.0.2) (2026-12-17)
 
 ### Features
