@@ -99,7 +99,7 @@ You can install the extension directly from the [Chrome Web Store](https://chrom
 ### Prerequisites
 
 - Node.js ≥ 22.18.0
-- pnpm ≥ 12.30.1
+- pnpm ≥ 12.31.0
 
 ### Environment Variables
 
